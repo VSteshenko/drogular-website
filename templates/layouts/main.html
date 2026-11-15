@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{{ pageDescription }}">
+    <meta name="theme-color" content="#0d1424">
+    <meta name="color-scheme" content="light dark">
+    <title>{{ pageTitle }}</title>
+    <link rel="icon" href="/assets/favicon.ico" type="image/x-icon" sizes="any">
+    <link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/assets/icon-192.png" sizes="192x192">
+    <!-- Apply the stored preference before CSS paints; system mode works without JS. -->
+    <script src="/assets/theme-0.1.js"></script>
+    <link rel="stylesheet" href="/assets/site-0.1.css">
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    @include("partials/header.html")
+    <main id="main-content" class="site-main">
+        @content
+    </main>
+    @include("partials/footer.html")
+</body>
+</html>

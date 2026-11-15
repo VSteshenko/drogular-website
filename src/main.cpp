@@ -41,7 +41,11 @@ int main(int argc, char* argv[]) {
         std::cout << "Drogular Website " << DROGULAR_WEBSITE_VERSION
                   << " [" << website::environmentToString(options.environment)
                   << "] listening on port " << options.port << std::endl;
-        app.run(options.port);
+        app.staticFiles(
+           "/assets",
+           "public")
+           .run(options.port);
+
         return EXIT_SUCCESS;
     } catch (const std::exception& error) {
         std::cerr << "drogular_website: " << error.what() << '\n';

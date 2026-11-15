@@ -17,7 +17,7 @@ set(DROGULAR_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(
     drogular
     GIT_REPOSITORY https://github.com/VSteshenko/drogular.git
-    GIT_TAG v0.25.0
+    GIT_TAG v0.26.1
 )
 FetchContent_MakeAvailable(drogular)
 
@@ -68,6 +68,7 @@ if(DROGULAR_WEBSITE_BUILD_TESTS)
     add_executable(website_tests
         tests/application/website_options_tests.cpp
         tests/application/website_application_tests.cpp
+        tests/application/website_page_tests.cpp
         tests/http/website_http_tests.cpp
         tests/support/website_test_support.cpp
     )

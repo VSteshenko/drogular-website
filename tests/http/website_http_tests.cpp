@@ -26,9 +26,45 @@ void verifyHttp(std::string_view mode) {
 
     ASSERT_TRUE(homepage.has_value()) << "HTTP server did not respond: " << mode;
     ASSERT_EQ(homepage->status, 200);
-    EXPECT_NE(homepage->body.find("Hello Drogular"), std::string::npos);
-    EXPECT_NE(homepage->body.find("Your Drogular application is running."),
+    // Validate the actual SSR layout, nested Home component, and navigation.
+    EXPECT_NE(homepage->body.find("<!doctype html>"), std::string::npos);
+    EXPECT_NE(homepage->body.find("<title>Drogular"), std::string::npos);
+    EXPECT_NE(homepage->body.find("id=\"main-content\""), std::string::npos);
+    EXPECT_NE(homepage->body.find("Build the web."), std::string::npos);
+    EXPECT_NE(homepage->body.find("Server-first templates"), std::string::npos);
+    EXPECT_NE(homepage->body.find("aria-label=\"Primary navigation\""),
               std::string::npos);
+    EXPECT_NE(homepage->body.find("aria-label=\"Mobile navigation\""),
+              std::string::npos);
+    EXPECT_NE(homepage->body.find("/assets/site-0.1.css"), std::string::npos);
+    EXPECT_NE(homepage->body.find("/assets/theme-0.1.js"), std::string::npos);
+    EXPECT_NE(homepage->body.find("/assets/icon-64.png"), std::string::npos);
+    EXPECT_NE(homepage->body.find("/assets/favicon.ico"), std::string::npos);
+    EXPECT_NE(homepage->body.find("/assets/icon-192.png"), std::string::npos);
+    EXPECT_NE(homepage->body.find("<footer"), std::string::npos);
+    EXPECT_EQ(homepage->body.find("@include"), std::string::npos);
+    EXPECT_EQ(homepage->body.find("@content"), std::string::npos);
+
+    // Both design assets must be served by the real static file route.
+    const auto stylesheet = website::test::httpGet(port, "/assets/site-0.1.css");
+    ASSERT_TRUE(stylesheet.has_value());
+    ASSERT_EQ(stylesheet->status, 200);
+    EXPECT_NE(stylesheet->body.find("--accent:"), std::string::npos);
+    EXPECT_NE(stylesheet->body.find("prefers-reduced-motion"), std::string::npos);
+
+    const auto themeScript = website::test::httpGet(port, "/assets/theme-0.1.js");
+    ASSERT_TRUE(themeScript.has_value());
+    ASSERT_EQ(themeScript->status, 200);
+    EXPECT_NE(themeScript->body.find("data-theme-toggle"), std::string::npos);
+    EXPECT_NE(themeScript->body.find("localStorage"), std::string::npos);
+
+    // Branding resources must resolve through the same static-files route.
+    for (std::string_view asset : {"/assets/icon-64.png", "/assets/icon-192.png", "/assets/favicon.ico"}) {
+        const auto response = website::test::httpGet(port, asset);
+        ASSERT_TRUE(response.has_value()) << asset;
+        EXPECT_EQ(response->status, 200) << asset;
+        EXPECT_FALSE(response->body.empty()) << asset;
+    }
 
     const auto missing = website::test::httpGet(port, "/missing-website-page");
     ASSERT_TRUE(missing.has_value());
