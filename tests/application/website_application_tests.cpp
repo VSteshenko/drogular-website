@@ -34,7 +34,9 @@ TEST(WebsiteApplicationTests, DevelopmentConfiguresRoutesAndDisablesCaching) {
     ASSERT_EQ(app.options().staticFiles().size(), 1U);
     EXPECT_EQ(app.options().staticFiles()[0].routePrefix, "/assets");
     EXPECT_EQ(app.options().staticFiles()[0].directory, std::filesystem::path("public"));
-    EXPECT_TRUE(registeredRoute(app, "/"));
+    for (std::string_view path : {"/", "/de", "/about", "/de/about", "/releases", "/de/releases"}) {
+        EXPECT_TRUE(registeredRoute(app, path)) << path;
+    }
     EXPECT_FALSE(registeredRoute(app, drogular::DiagnosticsPage::Path));
 }
 
@@ -50,7 +52,9 @@ TEST(WebsiteApplicationTests, ProductionUsesCacheAndDisablesDeveloperTools) {
     EXPECT_TRUE(app.options().staticFileEtagEnabled());
     EXPECT_TRUE(app.options().staticFileLastModifiedEnabled());
     EXPECT_EQ(app.options().staticFileCacheMaxAge(), std::chrono::hours(24));
-    EXPECT_TRUE(registeredRoute(app, "/"));
+    for (std::string_view path : {"/", "/de", "/about", "/de/about", "/releases", "/de/releases"}) {
+        EXPECT_TRUE(registeredRoute(app, path)) << path;
+    }
     EXPECT_FALSE(registeredRoute(app, drogular::DiagnosticsPage::Path));
 }
 

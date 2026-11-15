@@ -36,7 +36,10 @@ target_compile_features(website_options PUBLIC cxx_std_20)
 # Both the executable and its tests use the very same application setup.
 add_library(website_application STATIC
     src/application/website_application.cpp
+    src/ui/website_page_support.cpp
     src/features/home/home_routes.cpp
+    src/features/about/about_routes.cpp
+    src/features/releases/releases_routes.cpp
 )
 target_include_directories(website_application PUBLIC src)
 target_link_libraries(website_application PUBLIC website_options Drogular::drogular)
@@ -82,5 +85,12 @@ if(DROGULAR_WEBSITE_BUILD_TESTS)
     add_dependencies(website_tests drogular_website)
 
     include(GoogleTest)
-    gtest_discover_tests(website_tests DISCOVERY_TIMEOUT 30 PROPERTIES TIMEOUT 35)
+    # Website resources (templates/, public/, resources/localization/) are
+    # resolved relative to the source root, not the CMake build directory.
+    # This is also where the website executable is expected to run locally.
+    gtest_discover_tests(website_tests
+        DISCOVERY_TIMEOUT 30
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+        PROPERTIES TIMEOUT 35
+    )
 endif()

@@ -11,6 +11,7 @@ void registerHomeRoutes(drogular::App& app)
 {
     app.component<HomeComponent>();
     app.page<HomePage>("/");
+    app.page<GermanHomePage>("/de");
 }
 
 } // namespace website

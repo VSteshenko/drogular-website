@@ -7,10 +7,15 @@
 
 namespace website {
 
-// Shared metadata for all server-rendered website pages. Page-specific titles
-// are explicit; templates escape values by default.
+enum class SitePage {
+    Home,
+    About,
+    Releases
+};
+
 class WebsitePageSupport final {
 public:
+    // Retained for simple pages and existing consumers.
     static void apply(drogular::RenderContext& context,
                       std::string title,
                       std::string description
@@ -18,6 +23,11 @@ public:
         context.set("pageTitle", std::move(title));
         context.set("pageDescription", std::move(description));
     }
+
+    // Explicit locale-specific routes avoid cookie-dependent SSR/SEO/caches.
+    static void applyLocalized(drogular::RenderContext& context,
+                               const std::string& locale,
+                               SitePage page);
 };
 
 } // namespace website

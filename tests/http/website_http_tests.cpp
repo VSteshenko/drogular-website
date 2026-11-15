@@ -45,6 +45,35 @@ void verifyHttp(std::string_view mode) {
     EXPECT_EQ(homepage->body.find("@include"), std::string::npos);
     EXPECT_EQ(homepage->body.find("@content"), std::string::npos);
 
+    // Bilingual routes render on the server with language-specific metadata.
+    EXPECT_NE(homepage->body.find("<html lang=\"en\">"), std::string::npos);
+    EXPECT_NE(homepage->body.find("href=\"/de\""), std::string::npos);
+    EXPECT_NE(homepage->body.find("href=\"/about\""), std::string::npos);
+    EXPECT_NE(homepage->body.find("href=\"/releases\""), std::string::npos);
+    const auto germanHome = website::test::httpGet(port, "/de");
+    ASSERT_TRUE(germanHome.has_value());
+    EXPECT_EQ(germanHome->status, 200);
+    EXPECT_NE(germanHome->body.find("<html lang=\"de\">"), std::string::npos);
+    EXPECT_NE(germanHome->body.find("Bleib bei C++"), std::string::npos);
+    EXPECT_NE(germanHome->body.find("Serverseitige Templates"), std::string::npos);
+    EXPECT_NE(germanHome->body.find("href=\"/de/about\""), std::string::npos);
+    EXPECT_NE(germanHome->body.find("href=\"/de/releases\""), std::string::npos);
+
+    for (std::string_view path : {"/about", "/de/about", "/releases", "/de/releases"}) {
+        const auto page = website::test::httpGet(port, path);
+        ASSERT_TRUE(page.has_value()) << path;
+        EXPECT_EQ(page->status, 200) << path;
+        EXPECT_NE(page->body.find("<title>"), std::string::npos);
+        EXPECT_NE(page->body.find("<footer"), std::string::npos);
+        EXPECT_EQ(page->body.find("@content"), std::string::npos);
+    }
+    const auto germanAbout = website::test::httpGet(port, "/de/about");
+    ASSERT_TRUE(germanAbout.has_value());
+    EXPECT_NE(germanAbout->body.find("Unsere Grundsätze"), std::string::npos);
+    const auto releases = website::test::httpGet(port, "/releases");
+    ASSERT_TRUE(releases.has_value());
+    EXPECT_NE(releases->body.find("v0.26.1"), std::string::npos);
+
     // Both design assets must be served by the real static file route.
     const auto stylesheet = website::test::httpGet(port, "/assets/site-0.1.css");
     ASSERT_TRUE(stylesheet.has_value());

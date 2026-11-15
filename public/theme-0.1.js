@@ -17,12 +17,12 @@
 
     function update(toggle) {
         var next = isDark() ? 'light' : 'dark';
-        var label = next === 'dark' ? 'Switch to dark theme' : 'Switch to light theme';
+        var label = next === 'dark' ? toggle.getAttribute('data-label-dark') : toggle.getAttribute('data-label-light');
         toggle.setAttribute('aria-label', label);
         toggle.setAttribute('title', label);
         toggle.setAttribute('aria-pressed', String(isDark()));
         var text = toggle.querySelector('[data-theme-label]');
-        if (text) { text.textContent = next === 'dark' ? 'Dark mode' : 'Light mode'; }
+        if (text) { text.textContent = next === 'dark' ? toggle.getAttribute('data-mode-dark') : toggle.getAttribute('data-mode-light'); }
     }
 
     document.addEventListener('DOMContentLoaded', function () {

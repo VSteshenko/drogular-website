@@ -777,3 +777,102 @@ h3 {
         transform: none;
     }
 }
+
+/* Stage C: localized page shells and release index. */
+.language-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+}
+.language-switch a {
+    padding: 3px 7px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 750;
+    color: var(--muted);
+}
+.language-switch a[aria-current="true"] {
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+}
+.interior-hero {
+    padding-block: 100px 55px;
+}
+.interior-hero h1 {
+    max-width: 870px;
+}
+.interior-lead {
+    color: var(--muted);
+    font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+    max-width: 780px;
+}
+.release-highlight {
+    display: inline-block;
+    max-width: 620px;
+    margin-top: 30px;
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    padding: 22px 26px;
+    border-radius: var(--radius);
+}
+.release-highlight p {
+    margin: 5px 0 0;
+    color: var(--muted);
+}
+.release-list {
+    display: grid;
+    gap: 16px;
+}
+.release-card {
+    display: flex;
+    justify-content: space-between;
+    gap: 25px; align-items: center;
+    background: var(--surface);
+    padding: 26px 30px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+.release-card h3 {
+    margin-bottom: 7px;
+}
+.release-card p {
+    margin-bottom: 0;
+    color: var(--muted);
+}
+.release-card .text-link {
+    flex-shrink: 0;
+}
+.release-more {
+    margin: 25px 0 0;
+}
+@media (max-width: 800px) {
+    .interior-hero {
+        padding-block: 65px 35px;
+    }
+    .release-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    .language-switch {
+        margin-left: auto;
+    }
+}
+@media (max-width: 430px) {
+    .language-switch a {
+        padding: 3px 5px;
+    }
+    .header-inner {
+        gap: 8px;
+    }
+    .brand-wordmark {
+        display: none;
+    }
+    .brand-img {
+        width: 40px;
+        height: 40px;
+        flex-basis: 40px;
+    }
+}

@@ -1,9 +1,15 @@
 #include "application/website_application.hpp"
 #include "application/website_options.hpp"
 #include "features/home/home_routes.hpp"
+#include "features/about/about_routes.hpp"
+#include "features/releases/releases_routes.hpp"
 
 #include <drogular/app.hpp>
+#include <drogular/file_translation_provider.hpp>
+#include <drogular/translation_provider.hpp>
 #include <drogular/static_file_cache_profile.hpp>
+
+#include <memory>
 
 namespace website {
 
@@ -23,9 +29,20 @@ void configureApplication(drogular::App& app, const WebsiteOptions& options) {
         app.staticFileCacheProfile(drogular::StaticFileCacheProfile::Development);
     }
 
+    app.services().addFactory<drogular::TranslationProvider>(
+        drogular::ServiceLifetime::Singleton,
+        [] {
+            return std::make_shared<drogular::FileTranslationProvider>(
+                "resources/localization", "en"
+            );
+        }
+    );
+
     app.templateRoot("templates");
     app.staticFiles("/assets", "public");
     registerHomeRoutes(app);
+    registerAboutRoutes(app);
+    registerReleaseRoutes(app);
 }
 
 } // namespace website

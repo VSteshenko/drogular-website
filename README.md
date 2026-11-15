@@ -5,7 +5,7 @@ This is an **independent application** built entirely on Drogular's public API.
 
 ## Status
 
-Website **0.1 — Stage B (Application Shell & Design System)**.
+Website **0.1 — Stage C (Website Pages & Localization)**.
 
 Implemented:
 
@@ -14,14 +14,17 @@ Implemented:
 - Design tokens, buttons, cards, responsive desktop/mobile navigation, a skip link,
   semantic landmarks and reduced-motion support.
 - Light/dark theme (OS preference by default; optional persistent manual override).
-- Shared per-page metadata helper for future pages.
+- Shared metadata and language-aware per-page SSR with explicit EN/DE routes.
+- Home, About and Releases pages, all with English and German translations.
+- `FileTranslationProvider` with flat JSON catalogs (`resources/localization/`).
+- Language switch and alternate-language links without cookies or JavaScript.
 - Branded navigation icon, favicon and touch icon served from `public/`.
 - GoogleTest coverage for SSR layout, assets, application configuration and CLI.
 
-The Documentation Portal, dedicated pages and translations, live demos and
-Playground are **not available yet**. Landing-page navigation points to real
-sections or existing GitHub resources rather than inactive URLs. Site content
-is currently in English; EN/DE localization is planned for Stage C.
+The searchable Documentation Portal, live demos and Playground are **not available yet**.
+Navigation points to real pages, homepage preview sections, or existing GitHub resources.
+The framework releases page contains editorial summaries and links to authoritative
+release notes; it is not a replacement for GitHub changelogs.
 
 ## Requirements
 
@@ -60,6 +63,16 @@ to the process's working directory.
 
 Open <http://localhost:8080/>. Public assets are served under `/assets`.
 
+| English | German |
+| --- | --- |
+| `/` | `/de` |
+| `/about` | `/de/about` |
+| `/releases` | `/de/releases` |
+
+The language selector uses explicit localized URLs, so it works without JS,
+cookies or server-side language negotiation. HTML `lang`, SEO alternate links,
+all navigation destinations and metadata follow the selected URL locale.
+
 ### Development and production profiles
 
 | Setting | `development` (default) | `production` |
@@ -88,7 +101,12 @@ exit; port 0 is intentionally prohibited.
 - `templates/partials/header.html` and `footer.html`: shared navigation/branding.
 - `templates/pages/home.html`: homepage content rendered into `@content`.
 - `templates/components/home.html`: reusable `Home` component, expanded by Drogular.
-- `src/ui/website_page_support.hpp`: page title and description via `RenderContext`.
+- `src/ui/website_page_support.*`: shared localized metadata, navigation URLs,
+  and escaped translation variables through `RenderContext` and `TranslationSupport`.
+- `src/features/{about,releases}/`: dedicated bilingual `TemplatePage` routes.
+- `resources/localization/{en,de}.json`: flat `FileTranslationProvider` catalogs;
+  always add matching keys in both languages. After changing files restart the
+  process, since catalogs load once when the service is created.
 - `public/site-0.1.css`: colors, spacing, typography, button/card styles,
   light/dark tokens, and mobile layout.
 - `public/theme-0.1.js`: dependency-free theme switch and `localStorage` persistence.
@@ -102,10 +120,12 @@ an explicit `light`/`dark` choice locally. Assets have a versioned basename to
 avoid stale browser caches when these styles change. No font CDN or
 third-party frontend framework is required.
 
-**Adding a new page:** derive from `drogular::TemplatePage`, set its
-`templatePath()` and `layoutPath()` to `layouts/main.html`, apply
-`website::WebsitePageSupport` in `onInit()`, then register its route through
-a feature module. Do not reproduce the HTML document in every page.
+**Adding a new page:** define an EN/DE `TemplatePage` variant with a shared
+`templatePath()`/`layoutPath()`, call `WebsitePageSupport::applyLocalized()` in
+`onInit()`, and register `/slug` plus `/de/slug` in a feature routes module.
+Add translated content to both JSON catalogs and list the keys in
+`website_page_support.cpp`. The `tr_` binding replaces each dot with `_`.
+Keep the shared layout and components single-source; do not duplicate pages.
 
 ## Tests
 
@@ -124,11 +144,12 @@ Test coverage:
 
 - `WebsiteOptionsTests`: CLI, environment variables and validation.
 - `WebsiteApplicationTests`: app profiles, caching, routes and disabled developer tools.
-- `WebsitePageTests`: shared layout path and page metadata in a real `RenderContext`.
+- `WebsitePageTests`: shared layout, localized page metadata, catalog parity,
+  and German URL mapping.
 - `WebsiteCliTests`: executable help/version/errors.
 - `WebsiteHttpTests`: starts the actual website in development and production,
   checks rendered layout, nested component, page landmarks, static CSS/JS,
-  HTTP 200/404 and cleans up the child process.
+  HTTP 200/404, EN/DE pages, navigation and assets; cleans up the child process.
 
 HTTP integration tests currently use POSIX processes/sockets (Linux/macOS).
 They launch from the repository root to resolve relative paths and enforce a
@@ -143,13 +164,16 @@ src/
   main.cpp
   application/website_options.*
   application/website_application.*
-  ui/website_page_support.hpp
+  ui/website_page_support.*
   features/home/{home_page.hpp,home_component.hpp,home_routes.*}
+  features/about/{about_page.hpp,about_routes.*}
+  features/releases/{releases_page.hpp,releases_routes.*}
 templates/
   layouts/main.html
   partials/{header,footer}.html
-  pages/home.html
+  pages/{home,about,releases}.html
   components/home.html
+resources/localization/{en,de}.json
 public/
   site-0.1.css
   theme-0.1.js
@@ -162,4 +186,5 @@ tests/
 .github/workflows/ci.yml             Linux x64/ARM64 build-and-test workflow
 ```
 
-Next: **Stage C — Website Pages & Localization** (real pages and EN/DE).
+Next: **Stage D — Documentation Portal**, using versioned source docs from the
+Drogular framework repository. Live demos and interactive Playground follow later.
