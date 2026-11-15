@@ -3,6 +3,7 @@
 #include "features/home/home_routes.hpp"
 #include "features/about/about_routes.hpp"
 #include "features/releases/releases_routes.hpp"
+#include "features/documentation/documentation_routes.hpp"
 
 #include <drogular/app.hpp>
 #include <drogular/file_translation_provider.hpp>
@@ -43,6 +44,7 @@ void configureApplication(drogular::App& app, const WebsiteOptions& options) {
     registerHomeRoutes(app);
     registerAboutRoutes(app);
     registerReleaseRoutes(app);
+    registerDocumentationRoutes(app);
 }
 
 } // namespace website

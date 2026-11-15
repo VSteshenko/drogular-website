@@ -1,0 +1,8 @@
+<form class="docs-search-form" action="{{ docsSearchUrl }}" method="get" role="search">
+    <label for="docs-query">{{ tr_docs_search_label }}</label>
+    <div class="docs-search-line">
+        <input id="docs-query" name="q" type="search" maxlength="120"
+               value="{{ docQuery }}" placeholder="{{ tr_docs_search_placeholder }}">
+        <button class="button button-primary" type="submit">{{ tr_docs_search_button }}</button>
+    </div>
+</form>

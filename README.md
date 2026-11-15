@@ -5,7 +5,7 @@ This is an **independent application** built entirely on Drogular's public API.
 
 ## Status
 
-Website **0.1 — Stage C (Website Pages & Localization)**.
+Website **0.1 — Stage D (Documentation Portal)**.
 
 Implemented:
 
@@ -20,8 +20,14 @@ Implemented:
 - Language switch and alternate-language links without cookies or JavaScript.
 - Branded navigation icon, favicon and touch icon served from `public/`.
 - GoogleTest coverage for SSR layout, assets, application configuration and CLI.
+- Versioned Documentation Portal built from the pinned Drogular `docs/` tree.
+- Native CommonMark/GFM rendering (MD4C), breadcrumb and grouped navigation.
+- Server-side full-text search with no JavaScript requirement, Markdown links rewritten
+  to canonical website URLs, separate English/German site navigation and metadata.
+- Syntax highlighting and code-copy progressive enhancement, without an external CDN.
+- Documentation requests return HTTP 404 for missing pages and unsupported versions.
 
-The searchable Documentation Portal, live demos and Playground are **not available yet**.
+Live demos and Playground are **not available yet**.
 Navigation points to real pages, homepage preview sections, or existing GitHub resources.
 The framework releases page contains editorial summaries and links to authoritative
 release notes; it is not a replacement for GitHub changelogs.
@@ -31,6 +37,7 @@ release notes; it is not a replacement for GitHub changelogs.
 - CMake 3.24+ and a C++20 compiler
 - Drogon installed and findable by CMake (`find_package(Drogon REQUIRED)`)
 - Git access on first configure to fetch Drogular `v0.26.1`
+- MD4C 0.5.2 (fetched during CMake configure for Markdown conversion)
 - GoogleTest 1.17.0 for tests (found locally or fetched automatically; disable with `-DDROGULAR_WEBSITE_BUILD_TESTS=OFF`)
 
 The framework is pinned to **Drogular `v0.26.1`** in `CMakeLists.txt`.
@@ -68,6 +75,10 @@ Open <http://localhost:8080/>. Public assets are served under `/assets`.
 | `/` | `/de` |
 | `/about` | `/de/about` |
 | `/releases` | `/de/releases` |
+| `/docs` (redirect) | `/de/docs` (redirect) |
+| `/docs/v0.26.1` | `/de/docs/v0.26.1` |
+| `/docs/v0.26.1/getting-started/installation` | `/de/docs/v0.26.1/getting-started/installation` |
+| `/docs/v0.26.1/search?q=router` | `/de/docs/v0.26.1/search?q=router` |
 
 The language selector uses explicit localized URLs, so it works without JS,
 cookies or server-side language negotiation. HTML `lang`, SEO alternate links,
@@ -95,6 +106,36 @@ DROGULAR_WEBSITE_PORT=8088 DROGULAR_WEBSITE_ENV=production ./build/drogular_webs
 CLI arguments override environment variables. Invalid values cause a nonzero
 exit; port 0 is intentionally prohibited.
 
+## Documentation source and deployment
+
+The Website does **not** copy or edit framework Markdown inside its own source
+repository. CMake copies `docs/` from the pinned `v0.26.1` Drogular checkout
+into `build/website-docs/v0.26.1/` during configuration. The application reads
+and indexes this snapshot once, on the first docs request, using the Website's
+singleton `DocumentationRepository`. No external database or search service.
+Search is deliberately simple case-insensitive ranking over the pinned
+Markdown corpus (title, path, body) and returns up to 30 matches.
+
+**Production:** deploy the complete `build/website-docs/` folder beside the
+website's templates, translation catalogs, assets and executable, and set:
+
+```bash
+DROGULAR_WEBSITE_DOCS_ROOT=/srv/drogular-website/website-docs \
+  ./drogular_website --env production --port 8080
+```
+
+Avoid relying on the build directory's absolute path after deployment. For a
+future release, place older pinned snapshots into the same root under their
+version name (e.g. `v0.25.0`); the Portal automatically discovers them and
+exposes a version selector. Stage D only ships `v0.26.1`, so it does not falsely
+advertise missing historical documentation. Page metadata/navigation are
+translated into EN/DE; technical Markdown stays in its original English until
+translations are available. The URL locale is preserved for internal links.
+
+The renderer disables embedded raw HTML. Documentation source is reviewed
+framework Markdown from a fixed Git tag, not arbitrary user uploads. The
+server uses a read-only index; no public Markdown-editing API is exposed.
+
 ## Design system and layouts
 
 - `templates/layouts/main.html`: common HTML `<head>`, asset links, and page slot.
@@ -107,6 +148,10 @@ exit; port 0 is intentionally prohibited.
 - `resources/localization/{en,de}.json`: flat `FileTranslationProvider` catalogs;
   always add matching keys in both languages. After changing files restart the
   process, since catalogs load once when the service is created.
+- `public/docs-0.1.css` and `public/docs-0.1.js`: documentation layout,
+  native code highlighting and accessible copy buttons (progressive enhancement).
+- `src/features/documentation/`: document indexing, Markdown rendering, safe
+  slug lookups, SSR routes and server-side search.
 - `public/site-0.1.css`: colors, spacing, typography, button/card styles,
   light/dark tokens, and mobile layout.
 - `public/theme-0.1.js`: dependency-free theme switch and `localStorage` persistence.

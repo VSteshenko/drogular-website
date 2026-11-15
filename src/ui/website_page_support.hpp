@@ -10,7 +10,8 @@ namespace website {
 enum class SitePage {
     Home,
     About,
-    Releases
+    Releases,
+    Documentation
 };
 
 class WebsitePageSupport final {

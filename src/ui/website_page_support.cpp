@@ -1,4 +1,5 @@
 #include "ui/website_page_support.hpp"
+#include "features/documentation/documentation_config.hpp"
 
 #include <drogular/translation_support.hpp>
 
@@ -112,7 +113,21 @@ constexpr auto translationKeys = std::to_array<std::string_view>({
         "common.switch_to_dark",
         "common.switch_to_light",
         "home.code.label",
-        "home.docs.preview"
+        "home.docs.preview",
+        "docs.meta.title",
+        "docs.meta.description",
+        "docs.search.label",
+        "docs.search.placeholder",
+        "docs.search.button",
+        "docs.search.results",
+        "docs.search.empty",
+        "docs.search.hint",
+        "docs.version",
+        "docs.source",
+        "docs.notice",
+        "docs.notfound",
+        "docs.back",
+        "docs.overview"
 });
 
 std::string translate(drogular::RenderContext& context,
@@ -131,7 +146,8 @@ void WebsitePageSupport::applyLocalized(drogular::RenderContext& context,
 ) {
     const bool german = locale == "de";
     const char* pageName = page == SitePage::Home ? "home"
-                         : page == SitePage::About ? "about" : "releases";
+                         : page == SitePage::About ? "about"
+                         : page == SitePage::Documentation ? "docs" : "releases";
     const auto localizedTitle = translate(context, locale,
                                           std::string(pageName) + ".meta.title");
     const auto localizedDescription = translate(context, locale,
@@ -144,11 +160,15 @@ void WebsitePageSupport::applyLocalized(drogular::RenderContext& context,
     context.set("isHome", page == SitePage::Home);
     context.set("isAbout", page == SitePage::About);
     context.set("isReleases", page == SitePage::Releases);
+    context.set("isDocumentation", page == SitePage::Documentation);
     context.set("homeUrl", german ? std::string("/de") : std::string("/"));
     context.set("aboutUrl", german ? std::string("/de/about") : std::string("/about"));
     context.set("releasesUrl", german ? std::string("/de/releases") : std::string("/releases"));
+    context.set("docsUrl", german ? std::string("/de/docs/") + WEBSITE_FRAMEWORK_DOCS_VERSION
+                           : std::string("/docs/") + WEBSITE_FRAMEWORK_DOCS_VERSION);
     const std::string englishPath = page == SitePage::Home ? "/"
-                                    : page == SitePage::About ? "/about" : "/releases";
+                                    : page == SitePage::About ? "/about"
+                                    : page == SitePage::Documentation ? (std::string("/docs/") + WEBSITE_FRAMEWORK_DOCS_VERSION) : "/releases";
     context.set("enUrl", englishPath);
     context.set("deUrl", englishPath == "/" ? std::string("/de")
                         : std::string("/de") + englishPath);

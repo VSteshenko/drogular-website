@@ -1,0 +1,24 @@
+<aside class="docs-sidebar" aria-label="{{ tr_nav_documentation }}">
+    <div class="docs-sidebar-top">
+        <a href="{{ docsUrl }}" class="docs-overview-link">{{ tr_docs_overview }}</a>
+        <div class="docs-version-label">{{ tr_docs_version }}</div>
+        <nav class="docs-versions" aria-label="{{ tr_docs_version }}">
+            @foreach(version in docVersions)
+                <a href="{{ version.url }}" @if(version.current)aria-current="true"@endif>{{ version.label }}</a>
+            @endforeach
+        </nav>
+    </div>
+    <details class="docs-sidebar-menu" open>
+        <summary>{{ tr_nav_documentation }}</summary>
+        <nav class="docs-toc">
+            @foreach(section in docSections)
+                <div class="docs-toc-group">
+                    <p class="docs-toc-title">{{ section.title }}</p>
+                    @foreach(link in section.links)
+                        <a href="{{ link.url }}" @if(link.active)aria-current="page"@endif>{{ link.title }}</a>
+                    @endforeach
+                </div>
+            @endforeach
+        </nav>
+    </details>
+</aside>

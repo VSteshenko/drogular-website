@@ -34,7 +34,20 @@ TEST(WebsiteApplicationTests, DevelopmentConfiguresRoutesAndDisablesCaching) {
     ASSERT_EQ(app.options().staticFiles().size(), 1U);
     EXPECT_EQ(app.options().staticFiles()[0].routePrefix, "/assets");
     EXPECT_EQ(app.options().staticFiles()[0].directory, std::filesystem::path("public"));
-    for (std::string_view path : {"/", "/de", "/about", "/de/about", "/releases", "/de/releases"}) {
+    for (std::string_view path : {
+        "/",
+        "/de",
+        "/about",
+        "/de/about",
+        "/releases",
+        "/de/releases",
+        "/docs",
+        "/de/docs",
+        "/docs/{version}",
+        "/de/docs/{version}",
+        "/docs/{version}/{one}",
+        "/de/docs/{version}/{one}"
+    }) {
         EXPECT_TRUE(registeredRoute(app, path)) << path;
     }
     EXPECT_FALSE(registeredRoute(app, drogular::DiagnosticsPage::Path));
@@ -52,7 +65,20 @@ TEST(WebsiteApplicationTests, ProductionUsesCacheAndDisablesDeveloperTools) {
     EXPECT_TRUE(app.options().staticFileEtagEnabled());
     EXPECT_TRUE(app.options().staticFileLastModifiedEnabled());
     EXPECT_EQ(app.options().staticFileCacheMaxAge(), std::chrono::hours(24));
-    for (std::string_view path : {"/", "/de", "/about", "/de/about", "/releases", "/de/releases"}) {
+    for (std::string_view path : {
+        "/",
+        "/de",
+        "/about",
+        "/de/about",
+        "/releases",
+        "/de/releases",
+        "/docs",
+        "/de/docs",
+        "/docs/{version}",
+        "/de/docs/{version}",
+        "/docs/{version}/{one}",
+        "/de/docs/{version}/{one}"
+    }) {
         EXPECT_TRUE(registeredRoute(app, path)) << path;
     }
     EXPECT_FALSE(registeredRoute(app, drogular::DiagnosticsPage::Path));

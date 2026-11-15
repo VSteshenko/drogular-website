@@ -1,0 +1,29 @@
+<section class="docs-page container" aria-label="{{ tr_nav_documentation }}">
+    @include("partials/docs_sidebar.html")
+    <div class="docs-main">
+        @include("partials/docs_search.html")
+        <div class="docs-context">
+            <a href="{{ docsUrl }}">{{ tr_docs_overview }}</a>
+            <span aria-hidden="true">/</span>
+            <span>{{ docVersion }}</span>
+        </div>
+        @if(docLanguageNotice)
+            <p class="docs-language-notice">{{ tr_docs_notice }}</p>
+        @endif
+        @if(docFound)
+            <article class="docs-article" data-doc-article>
+                {{{ docHtml }}}
+            </article>
+            <div class="docs-article-footer">
+                <a class="text-link" href="{{ docSourceUrl }}" target="_blank"
+                   rel="noopener noreferrer">{{ tr_docs_source }} ↗</a>
+            </div>
+        @else
+            <section class="docs-error">
+                <h1>{{ docTitle }}</h1>
+                <p>{{ tr_docs_notfound }}</p>
+                <a class="button button-primary" href="{{ docsUrl }}">{{ tr_docs_back }}</a>
+            </section>
+        @endif
+    </div>
+</section>

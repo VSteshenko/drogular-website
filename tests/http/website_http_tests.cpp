@@ -95,6 +95,54 @@ void verifyHttp(std::string_view mode) {
         EXPECT_FALSE(response->body.empty()) << asset;
     }
 
+    // Documentation comes from the pinned Drogular Git tag and is rendered
+    // via the same shared site layout (including EN/DE and theme metadata).
+    const auto docs = website::test::httpGet(port, "/docs/v0.26.1");
+    ASSERT_TRUE(docs.has_value());
+    EXPECT_EQ(docs->status, 200);
+    EXPECT_NE(docs->body.find("docs-article"), std::string::npos);
+    EXPECT_NE(docs->body.find("Drogular"), std::string::npos);
+
+    const auto guide = website::test::httpGet(port,
+        "/docs/v0.26.1/getting-started/components");
+    ASSERT_TRUE(guide.has_value());
+    EXPECT_EQ(guide->status, 200);
+    EXPECT_NE(guide->body.find("language-cpp"), std::string::npos);
+    EXPECT_NE(guide->body.find("/docs/v0.26.1"), std::string::npos);
+
+    const auto germanDocs = website::test::httpGet(port,
+        "/de/docs/v0.26.1/getting-started/components");
+    ASSERT_TRUE(germanDocs.has_value());
+    EXPECT_EQ(germanDocs->status, 200);
+    EXPECT_NE(germanDocs->body.find("lang=\"de\""), std::string::npos);
+    EXPECT_NE(germanDocs->body.find("/de/docs/v0.26.1"), std::string::npos);
+
+    const auto search = website::test::httpGet(port,
+        "/docs/v0.26.1/search?q=components");
+    ASSERT_TRUE(search.has_value());
+    EXPECT_EQ(search->status, 200);
+    EXPECT_NE(search->body.find("docs-result"), std::string::npos);
+    EXPECT_NE(search->body.find("Components"), std::string::npos);
+
+    const auto notFoundDoc = website::test::httpGet(port,
+        "/docs/v0.26.1/getting-started/does-not-exist");
+    ASSERT_TRUE(notFoundDoc.has_value());
+    EXPECT_EQ(notFoundDoc->status, 404);
+
+    const auto unsupportedVersion = website::test::httpGet(port,
+        "/docs/v0.0.0/getting-started/components");
+    ASSERT_TRUE(unsupportedVersion.has_value());
+    EXPECT_EQ(unsupportedVersion->status, 404);
+
+    const auto docsCss = website::test::httpGet(port, "/assets/docs-0.1.css");
+    ASSERT_TRUE(docsCss.has_value());
+    EXPECT_EQ(docsCss->status, 200);
+    EXPECT_NE(docsCss->body.find(".docs-article"), std::string::npos);
+    const auto docsJs = website::test::httpGet(port, "/assets/docs-0.1.js");
+    ASSERT_TRUE(docsJs.has_value());
+    EXPECT_EQ(docsJs->status, 200);
+    EXPECT_NE(docsJs->body.find("textContent"), std::string::npos);
+
     const auto missing = website::test::httpGet(port, "/missing-website-page");
     ASSERT_TRUE(missing.has_value());
     EXPECT_EQ(missing->status, 404);

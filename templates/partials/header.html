@@ -7,7 +7,7 @@
         <nav class="primary-nav" aria-label="{{ tr_common_primary_navigation }}">
             <a href="{{ homeUrl }}" @if(isHome)aria-current="page"@endif>{{ tr_nav_home }}</a>
             <a href="{{ homeUrl }}#features">{{ tr_nav_features }}</a>
-            <a href="{{ homeUrl }}#documentation">{{ tr_nav_documentation }}</a>
+            <a href="{{ docsUrl }}" @if(isDocumentation)aria-current="page"@endif>{{ tr_nav_documentation }}</a>
             <a href="{{ homeUrl }}#examples">{{ tr_nav_examples }}</a>
             <a href="{{ homeUrl }}#playground">{{ tr_nav_playground }}</a>
             <a href="{{ aboutUrl }}" @if(isAbout)aria-current="page"@endif>{{ tr_nav_about }}</a>
@@ -34,7 +34,7 @@
             <nav class="mobile-nav" aria-label="{{ tr_common_mobile_navigation }}">
                 <a href="{{ homeUrl }}" @if(isHome)aria-current="page"@endif>{{ tr_nav_home }}</a>
                 <a href="{{ homeUrl }}#features">{{ tr_nav_features }}</a>
-                <a href="{{ homeUrl }}#documentation">{{ tr_nav_documentation }}</a>
+                <a href="{{ docsUrl }}" @if(isDocumentation)aria-current="page"@endif>{{ tr_nav_documentation }}</a>
                 <a href="{{ homeUrl }}#examples">{{ tr_nav_examples }}</a>
                 <a href="{{ homeUrl }}#playground">{{ tr_nav_playground }}</a>
                 <a href="{{ aboutUrl }}" @if(isAbout)aria-current="page"@endif>{{ tr_nav_about }}</a>

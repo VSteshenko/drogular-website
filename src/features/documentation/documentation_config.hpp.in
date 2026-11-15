@@ -1,0 +1,6 @@
+#pragma once
+
+// Build-tree default for local development. Production must set
+// DROGULAR_WEBSITE_DOCS_ROOT to the deployed docs snapshot directory.
+#define WEBSITE_DEFAULT_DOCS_ROOT "@WEBSITE_BUILD_DOCS_ROOT@"
+#define WEBSITE_FRAMEWORK_DOCS_VERSION "@WEBSITE_FRAMEWORK_VERSION@"

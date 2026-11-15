@@ -67,6 +67,15 @@ TEST(WebsitePageTests, LocalizationCatalogsAreCompleteAndDifferent) {
     EXPECT_EQ(translations.translate("de", "home.hero.highlight"), "Bleib bei C++.");
 }
 
+TEST(WebsitePageTests, DocumentationSupportProvidesLocalizedUrls) {
+    drogular::RenderContext context;
+    website::WebsitePageSupport::applyLocalized(context, "de", website::SitePage::Documentation);
+
+    EXPECT_EQ(context.require<std::string>("docsUrl"), "/de/docs/v0.26.1");
+    EXPECT_EQ(context.require<std::string>("enUrl"), "/docs/v0.26.1");
+    EXPECT_TRUE(context.require<bool>("isDocumentation"));
+}
+
 TEST(WebsitePageTests, SharedMetadataCanBeUsedByOtherPages) {
     drogular::RenderContext context;
     website::WebsitePageSupport::apply(context, "Documentation", "Developer guides");

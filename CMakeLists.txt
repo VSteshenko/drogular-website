@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 
-project(drogular_website VERSION 0.1.0 LANGUAGES CXX)
+project(drogular_website VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -21,6 +21,37 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(drogular)
 
+# Documentation is always copied from the same pinned framework checkout.
+# The sources in the Website repository are not a second, stale copy of docs/.
+set(WEBSITE_FRAMEWORK_VERSION "v0.26.1")
+set(WEBSITE_BUILD_DOCS_ROOT "${PROJECT_BINARY_DIR}/website-docs")
+file(MAKE_DIRECTORY "${WEBSITE_BUILD_DOCS_ROOT}/${WEBSITE_FRAMEWORK_VERSION}")
+file(COPY "${drogular_SOURCE_DIR}/docs/"
+    DESTINATION "${WEBSITE_BUILD_DOCS_ROOT}/${WEBSITE_FRAMEWORK_VERSION}")
+# Keep the generated header path aligned with the include used by the sources.
+file(MAKE_DIRECTORY "${PROJECT_BINARY_DIR}/generated/features/documentation")
+configure_file(src/features/documentation/documentation_config.hpp.in
+    "${PROJECT_BINARY_DIR}/generated/features/documentation/documentation_config.hpp" @ONLY)
+
+# Small, native CommonMark renderer (MIT). No JS framework or Markdown CDN.
+set(BUILD_MD2HTML_EXECUTABLE OFF CACHE BOOL "" FORCE)
+# Static MD4C avoids an extra shared-library dependency on the Oracle VM.
+if(DEFINED BUILD_SHARED_LIBS)
+    set(_website_prior_build_shared_libs "${BUILD_SHARED_LIBS}")
+    set(_website_had_build_shared_libs TRUE)
+endif()
+set(BUILD_SHARED_LIBS OFF)
+FetchContent_Declare(md4c
+    GIT_REPOSITORY https://github.com/mity/md4c.git
+    GIT_TAG release-0.5.2
+)
+FetchContent_MakeAvailable(md4c)
+if(_website_had_build_shared_libs)
+    set(BUILD_SHARED_LIBS "${_website_prior_build_shared_libs}")
+else()
+    unset(BUILD_SHARED_LIBS)
+endif()
+
 configure_file(
     src/application/website_version.hpp.in
     "${PROJECT_BINARY_DIR}/generated/website_version.hpp"
@@ -40,9 +71,13 @@ add_library(website_application STATIC
     src/features/home/home_routes.cpp
     src/features/about/about_routes.cpp
     src/features/releases/releases_routes.cpp
+    src/features/documentation/documentation_repository.cpp
+    src/features/documentation/documentation_routes.cpp
 )
 target_include_directories(website_application PUBLIC src)
-target_link_libraries(website_application PUBLIC website_options Drogular::drogular)
+target_include_directories(website_application PRIVATE
+    "${PROJECT_BINARY_DIR}/generated" "${md4c_SOURCE_DIR}/src")
+target_link_libraries(website_application PUBLIC website_options Drogular::drogular md4c-html)
 
 add_executable(drogular_website src/main.cpp)
 target_link_libraries(drogular_website PRIVATE website_application)
@@ -72,6 +107,7 @@ if(DROGULAR_WEBSITE_BUILD_TESTS)
         tests/application/website_options_tests.cpp
         tests/application/website_application_tests.cpp
         tests/application/website_page_tests.cpp
+        tests/documentation/documentation_repository_tests.cpp
         tests/http/website_http_tests.cpp
         tests/support/website_test_support.cpp
     )
@@ -81,6 +117,7 @@ if(DROGULAR_WEBSITE_BUILD_TESTS)
         WEBSITE_TEST_BINARY="$<TARGET_FILE:drogular_website>"
         WEBSITE_TEST_SOURCE_ROOT="${PROJECT_SOURCE_DIR}"
         WEBSITE_TEST_VERSION="${PROJECT_VERSION}"
+        WEBSITE_TEST_DOCS_ROOT="${WEBSITE_BUILD_DOCS_ROOT}"
     )
     add_dependencies(website_tests drogular_website)
 

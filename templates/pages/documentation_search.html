@@ -1,0 +1,27 @@
+<section class="docs-page container" aria-label="{{ tr_nav_documentation }}">
+    @include("partials/docs_sidebar.html")
+    <div class="docs-main">
+        @include("partials/docs_search.html")
+        <section class="docs-results">
+            <p class="eyebrow">{{ docVersion }}</p>
+            <h1>{{ tr_docs_search_results }}</h1>
+            @if(docHasQuery)
+                <p class="docs-results-count">{{ docResultCount }} · {{ docQuery }}</p>
+                @if(docHasResults)
+                    <div class="docs-result-list">
+                        @foreach(result in docResults)
+                            <article class="docs-result">
+                                <h2><a href="{{ result.url }}">{{ result.title }}</a></h2>
+                                <p>{{ result.excerpt }}</p>
+                            </article>
+                        @endforeach
+                    </div>
+                @else
+                    <p>{{ tr_docs_search_empty }}</p>
+                @endif
+            @else
+                <p>{{ tr_docs_search_hint }}</p>
+            @endif
+        </section>
+    </div>
+</section>
