@@ -4,6 +4,8 @@
 #include "features/about/about_routes.hpp"
 #include "features/releases/releases_routes.hpp"
 #include "features/documentation/documentation_routes.hpp"
+#include "features/examples/demo_catalog_config.hpp"
+#include "features/examples/examples_routes.hpp"
 
 #include <drogular/app.hpp>
 #include <drogular/file_translation_provider.hpp>
@@ -39,11 +41,21 @@ void configureApplication(drogular::App& app, const WebsiteOptions& options) {
         }
     );
 
+    // The launch CTA is disabled until an operator explicitly confirms that
+    // an independent, isolated Mini Store runtime is safely deployed.
+    const auto demoConfig = DemoCatalogConfig::fromEnvironment(options.environment);
+    app.services().addFactory<DemoCatalogConfig>(
+        drogular::ServiceLifetime::Singleton,
+        [demoConfig] {
+            return std::make_shared<DemoCatalogConfig>(demoConfig);
+        });
+
     app.templateRoot("templates");
     app.staticFiles("/assets", "public");
     registerHomeRoutes(app);
     registerAboutRoutes(app);
     registerReleaseRoutes(app);
+    registerExamplesRoutes(app);
     registerDocumentationRoutes(app);
 }
 

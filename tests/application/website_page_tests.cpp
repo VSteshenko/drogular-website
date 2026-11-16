@@ -1,6 +1,7 @@
 #include "features/home/home_page.hpp"
 #include "features/about/about_page.hpp"
 #include "features/releases/releases_page.hpp"
+#include "features/examples/examples_page.hpp"
 #include "ui/website_page_support.hpp"
 
 #include <drogular/render_context.hpp>
@@ -47,6 +48,13 @@ TEST(WebsitePageTests, LocalizedPagesShareOneLayout) {
     EXPECT_EQ(home.layoutPath(), "layouts/main.html");
     EXPECT_EQ(about.templatePath(), aboutDe.templatePath());
     EXPECT_EQ(releases.templatePath(), releasesDe.templatePath());
+
+    ExamplesPage examples;
+    GermanExamplesPage examplesDe;
+    EXPECT_EQ(examples.templatePath(), "pages/examples.html");
+    EXPECT_EQ(examples.templatePath(), examplesDe.templatePath());
+    EXPECT_EQ(examples.layoutPath(), "layouts/main.html");
+
     drogular::RenderContext context;
     aboutDe.onInit(context);
     EXPECT_EQ(context.require<std::string>("locale"), "de");
@@ -65,6 +73,17 @@ TEST(WebsitePageTests, LocalizationCatalogsAreCompleteAndDifferent) {
     EXPECT_EQ(translations.translate("en", "nav.about"), "About");
     EXPECT_EQ(translations.translate("de", "nav.about"), "Über Drogular");
     EXPECT_EQ(translations.translate("de", "home.hero.highlight"), "Bleib bei C++.");
+}
+
+TEST(WebsitePageTests, ExamplesSupportProvidesLocalizedUrls) {
+    drogular::RenderContext context;
+    GermanExamplesPage page;
+    page.onInit(context);
+    EXPECT_EQ(context.require<std::string>("locale"), "de");
+    EXPECT_EQ(context.require<std::string>("enUrl"), "/examples");
+    EXPECT_EQ(context.require<std::string>("deUrl"), "/de/examples");
+    EXPECT_TRUE(context.require<bool>("isExamples"));
+    EXPECT_FALSE(context.require<bool>("miniStoreLive"));
 }
 
 TEST(WebsitePageTests, DocumentationSupportProvidesLocalizedUrls) {

@@ -21,6 +21,33 @@ constexpr auto translationKeys = std::to_array<std::string_view>({
         "nav.features",
         "nav.documentation",
         "nav.examples",
+        "examples.meta.title",
+        "examples.meta.description",
+        "examples.eyebrow",
+        "examples.title",
+        "examples.highlight",
+        "examples.intro",
+        "examples.gallery.title",
+        "examples.gallery.intro",
+        "examples.status.live",
+        "examples.status.planned",
+        "examples.mini.description",
+        "examples.mini.pending",
+        "examples.portal.description",
+        "examples.jobs.description",
+        "examples.todo.description",
+        "examples.monitor.description",
+        "examples.auth.description",
+        "examples.cap.catalog",
+        "examples.cap.cart",
+        "examples.cap.staff",
+        "examples.launch",
+        "examples.source",
+        "examples.docs",
+        "examples.browse",
+        "examples.safety.eyebrow",
+        "examples.safety.title",
+        "examples.safety.description",
         "nav.playground",
         "nav.about",
         "nav.releases",
@@ -69,6 +96,7 @@ constexpr auto translationKeys = std::to_array<std::string_view>({
         "home.examples.jobs",
         "home.examples.view",
         "home.examples.explore",
+        "home.examples.gallery",
         "home.playground.eyebrow",
         "home.playground.title",
         "home.playground.description",
@@ -147,7 +175,8 @@ void WebsitePageSupport::applyLocalized(drogular::RenderContext& context,
     const bool german = locale == "de";
     const char* pageName = page == SitePage::Home ? "home"
                          : page == SitePage::About ? "about"
-                         : page == SitePage::Documentation ? "docs" : "releases";
+                         : page == SitePage::Documentation ? "docs"
+                         : page == SitePage::Examples ? "examples" : "releases";
     const auto localizedTitle = translate(context, locale,
                                           std::string(pageName) + ".meta.title");
     const auto localizedDescription = translate(context, locale,
@@ -160,15 +189,18 @@ void WebsitePageSupport::applyLocalized(drogular::RenderContext& context,
     context.set("isHome", page == SitePage::Home);
     context.set("isAbout", page == SitePage::About);
     context.set("isReleases", page == SitePage::Releases);
+    context.set("isExamples", page == SitePage::Examples);
     context.set("isDocumentation", page == SitePage::Documentation);
     context.set("homeUrl", german ? std::string("/de") : std::string("/"));
     context.set("aboutUrl", german ? std::string("/de/about") : std::string("/about"));
+    context.set("examplesUrl", german ? std::string("/de/examples") : std::string("/examples"));
     context.set("releasesUrl", german ? std::string("/de/releases") : std::string("/releases"));
     context.set("docsUrl", german ? std::string("/de/docs/") + WEBSITE_FRAMEWORK_DOCS_VERSION
                            : std::string("/docs/") + WEBSITE_FRAMEWORK_DOCS_VERSION);
     const std::string englishPath = page == SitePage::Home ? "/"
                                     : page == SitePage::About ? "/about"
-                                    : page == SitePage::Documentation ? (std::string("/docs/") + WEBSITE_FRAMEWORK_DOCS_VERSION) : "/releases";
+                                    : page == SitePage::Documentation ? (std::string("/docs/") + WEBSITE_FRAMEWORK_DOCS_VERSION)
+                                    : page == SitePage::Examples ? "/examples" : "/releases";
     context.set("enUrl", englishPath);
     context.set("deUrl", englishPath == "/" ? std::string("/de")
                         : std::string("/de") + englishPath);

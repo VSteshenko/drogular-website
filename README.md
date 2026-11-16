@@ -27,7 +27,11 @@ Implemented:
 - Syntax highlighting and code-copy progressive enhancement, without an external CDN.
 - Documentation requests return HTTP 404 for missing pages and unsupported versions.
 
-Live demos and Playground are **not available yet**.
+Stage E.1 provides a bilingual **Demo Gallery** at `/examples` and `/de/examples`.
+It lists source links for Mini Store, PortalDemo, JobsDemo, TodoPWA, System
+Monitor and AuthSample. **This stage does not deploy or expose live demos.**
+Mini Store launch is intentionally disabled until a separate isolated runtime
+is deployed and the operator opts in. Playground is not available yet.
 Navigation points to real pages, homepage preview sections, or existing GitHub resources.
 The framework releases page contains editorial summaries and links to authoritative
 release notes; it is not a replacement for GitHub changelogs.
@@ -74,6 +78,7 @@ Open <http://localhost:8080/>. Public assets are served under `/assets`.
 | --- | --- |
 | `/` | `/de` |
 | `/about` | `/de/about` |
+| `/examples` | `/de/examples` |
 | `/releases` | `/de/releases` |
 | `/docs` (redirect) | `/de/docs` (redirect) |
 | `/docs/v0.26.1` | `/de/docs/v0.26.1` |
@@ -105,6 +110,36 @@ DROGULAR_WEBSITE_PORT=8088 DROGULAR_WEBSITE_ENV=production ./build/drogular_webs
 
 CLI arguments override environment variables. Invalid values cause a nonzero
 exit; port 0 is intentionally prohibited.
+
+## Stage E.1 — Demo Gallery and launch controls
+
+The gallery is real SSR content in the Website process; examples remain in the
+**Drogular framework repository**, pinned at `v0.26.1`. It does not build or
+modify Mini Store and does not run a mini-store server inside the Website.
+
+A Mini Store **Launch demo** button is rendered only when BOTH variables are
+configured at Website startup:
+
+```bash
+DROGULAR_WEBSITE_MINI_STORE_READY=1 \
+DROGULAR_WEBSITE_MINI_STORE_URL=https://store.example.org \
+./build/drogular_website --env production
+```
+
+`store.example.org` is only an example: the operator must substitute an
+existing, securely deployed host. In production only an `https://` origin is
+accepted (no path, credentials, query or fragment). For local development,
+`http://localhost:8083` or `http://127.0.0.1:8083` are allowed. Setting a link
+does **not** start a process, prove isolation, or secure the target; the two
+variables form an explicit publication gate, not an automated security check.
+
+**Before enabling:** provide a separate runtime/container or VM with restricted
+network access and resource limits; disable Developer Tools and diagnostics;
+implement per-visitor data isolation and reset/TTL cleanup; guard staff and
+write actions; verify HTTPS, session boundaries, safe errors and rate limits.
+In the pinned Mini Store example, `MiniStoreStore` is registered as a singleton
+and user-visible staff actions mutate shared data: do **not** expose that
+unmodified example on the public internet. These conditions form **Stage E.2**.
 
 ## Documentation source and deployment
 
@@ -213,10 +248,11 @@ src/
   features/home/{home_page.hpp,home_component.hpp,home_routes.*}
   features/about/{about_page.hpp,about_routes.*}
   features/releases/{releases_page.hpp,releases_routes.*}
+  features/examples/{demo_catalog_config.*,examples_page.hpp,examples_routes.*}
 templates/
   layouts/main.html
   partials/{header,footer}.html
-  pages/{home,about,releases}.html
+  pages/{home,about,releases,examples}.html
   components/home.html
 resources/localization/{en,de}.json
 public/
@@ -226,10 +262,11 @@ public/
   logo.png, logo.svg, other supplied icons
 tests/
   application/                        GoogleTest: CLI, app setup, page metadata
+  examples/                           GoogleTest: safe launch URL configuration
   http/                               GoogleTest: executable + HTTP integration
   support/                            POSIX subprocess and HTTP helpers
 .github/workflows/ci.yml             Linux x64/ARM64 build-and-test workflow
 ```
 
-Next: **Stage D — Documentation Portal**, using versioned source docs from the
-Drogular framework repository. Live demos and interactive Playground follow later.
+Next: **Stage E.2 — Isolated Mini Store Runtime**, then Stage F interactive examples.
+The Gallery is ready now, but does not claim public Live Demo availability.

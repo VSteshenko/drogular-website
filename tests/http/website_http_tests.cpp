@@ -49,6 +49,7 @@ void verifyHttp(std::string_view mode) {
     EXPECT_NE(homepage->body.find("<html lang=\"en\">"), std::string::npos);
     EXPECT_NE(homepage->body.find("href=\"/de\""), std::string::npos);
     EXPECT_NE(homepage->body.find("href=\"/about\""), std::string::npos);
+    EXPECT_NE(homepage->body.find("href=\"/examples\""), std::string::npos);
     EXPECT_NE(homepage->body.find("href=\"/releases\""), std::string::npos);
     const auto germanHome = website::test::httpGet(port, "/de");
     ASSERT_TRUE(germanHome.has_value());
@@ -57,6 +58,7 @@ void verifyHttp(std::string_view mode) {
     EXPECT_NE(germanHome->body.find("Bleib bei C++"), std::string::npos);
     EXPECT_NE(germanHome->body.find("Serverseitige Templates"), std::string::npos);
     EXPECT_NE(germanHome->body.find("href=\"/de/about\""), std::string::npos);
+    EXPECT_NE(germanHome->body.find("href=\"/de/examples\""), std::string::npos);
     EXPECT_NE(germanHome->body.find("href=\"/de/releases\""), std::string::npos);
 
     for (std::string_view path : {"/about", "/de/about", "/releases", "/de/releases"}) {
@@ -67,6 +69,23 @@ void verifyHttp(std::string_view mode) {
         EXPECT_NE(page->body.find("<footer"), std::string::npos);
         EXPECT_EQ(page->body.find("@content"), std::string::npos);
     }
+    // Gallery is real SSR; a public live-launch link is absent until explicitly
+    // approved in the deployment configuration.
+    for (std::string_view path : {"/examples", "/de/examples"}) {
+        const auto gallery = website::test::httpGet(port, path);
+        ASSERT_TRUE(gallery.has_value()) << path;
+        ASSERT_EQ(gallery->status, 200) << path;
+        EXPECT_NE(gallery->body.find("Mini Store"), std::string::npos);
+        EXPECT_NE(gallery->body.find("PortalDemo"), std::string::npos);
+        EXPECT_NE(gallery->body.find("JobsDemo"), std::string::npos);
+        EXPECT_NE(gallery->body.find("examples/mini_store"), std::string::npos);
+        EXPECT_EQ(gallery->body.find("href=\"http://"), std::string::npos);
+        EXPECT_EQ(gallery->body.find("@if"), std::string::npos);
+    }
+    const auto germanGallery = website::test::httpGet(port, "/de/examples");
+    ASSERT_TRUE(germanGallery.has_value());
+    EXPECT_NE(germanGallery->body.find("<html lang=\"de\">"), std::string::npos);
+    EXPECT_NE(germanGallery->body.find("Live-Demo folgt"), std::string::npos);
     const auto germanAbout = website::test::httpGet(port, "/de/about");
     ASSERT_TRUE(germanAbout.has_value());
     EXPECT_NE(germanAbout->body.find("Unsere Grundsätze"), std::string::npos);

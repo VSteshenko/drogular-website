@@ -71,6 +71,8 @@ add_library(website_application STATIC
     src/features/home/home_routes.cpp
     src/features/about/about_routes.cpp
     src/features/releases/releases_routes.cpp
+    src/features/examples/demo_catalog_config.cpp
+    src/features/examples/examples_routes.cpp
     src/features/documentation/documentation_repository.cpp
     src/features/documentation/documentation_routes.cpp
 )
@@ -107,6 +109,7 @@ if(DROGULAR_WEBSITE_BUILD_TESTS)
         tests/application/website_options_tests.cpp
         tests/application/website_application_tests.cpp
         tests/application/website_page_tests.cpp
+        tests/examples/demo_catalog_config_tests.cpp
         tests/documentation/documentation_repository_tests.cpp
         tests/http/website_http_tests.cpp
         tests/support/website_test_support.cpp

@@ -876,3 +876,109 @@ h3 {
         flex-basis: 40px;
     }
 }
+
+/* Stage E — Demo Gallery */
+.examples-gallery-link {
+    margin: 22px 0 30px;
+}
+.demo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+.demo-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.demo-featured {
+    border-color: var(--accent);
+}
+.demo-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+.demo-symbol {
+    width: 47px;
+    height: 47px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-size: 23px;
+}
+.demo-status {
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.demo-status[data-live="true"] {
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+    border-color: transparent;
+}
+.demo-card h3 {
+    margin: 0 0 10px;
+    font-size: 23px;
+}
+.demo-card > p:not(.example-meta) {
+    color: var(--muted);
+    line-height: 1.65;
+    margin: 0 0 20px;
+}
+.demo-capabilities {
+    padding-left: 19px;
+    margin: 0 0 22px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+.demo-actions {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.demo-actions .button {
+    font-size: 13px;
+    padding: 11px 14px;
+}
+.demo-doc-link {
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--accent-strong);
+}
+.demo-pending {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.demo-explainer {
+    max-width: var(--container);
+}
+@media (max-width: 1000px) {
+    .demo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 650px) {
+    .demo-grid {
+        grid-template-columns: 1fr;
+    }
+    .demo-card {
+        padding: 23px;
+    }
+}

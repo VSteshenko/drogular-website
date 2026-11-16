@@ -11,6 +11,7 @@ enum class SitePage {
     Home,
     About,
     Releases,
+    Examples,
     Documentation
 };
 
