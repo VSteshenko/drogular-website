@@ -5,7 +5,7 @@ This is an **independent application** built entirely on Drogular's public API.
 
 ## Status
 
-Website **0.1 — Stage D (Documentation Portal)**.
+Website **0.1 — Stage E.2A (Demo Session Foundation)**.
 
 Implemented:
 
@@ -35,6 +35,25 @@ is deployed and the operator opts in. Playground is not available yet.
 Navigation points to real pages, homepage preview sections, or existing GitHub resources.
 The framework releases page contains editorial summaries and links to authoritative
 release notes; it is not a replacement for GitHub changelogs.
+
+## Stage E.2A — Mini Store demo-session foundation
+
+A bounded, thread-safe and ephemeral `DemoSessionRegistry<MiniStoreStore>` is
+now tested against the real Mini Store data model from the pinned framework
+checkout. Each session has its **own mutable catalog and orders**, a secure
+256-bit random token, fixed TTL, independent Reset Demo state and a hard
+capacity limit. The common Website process is deliberately unaffected.
+
+**Important: a working public Mini Store server is not included yet.**
+The upstream example still reads its global `MiniStoreStore` singleton; merely
+placing it in Docker or behind Nginx would not isolate visitors. This step
+adds the underlying state and deployment safeguards; Stage E.2B must connect
+**all** upstream pages, fragments and write actions to session-selected stores,
+provide safe start/reset endpoints, and pass two-visitor HTTP tests before we
+can turn on the Website's `MINI_STORE_READY` gate. See
+[`deploy/mini_store/README.md`](deploy/mini_store/README.md) for the exact
+contract and deployment checklist. Never expose the original Development
+example on the internet.
 
 ## Requirements
 

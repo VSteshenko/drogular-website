@@ -81,6 +81,16 @@ target_include_directories(website_application PRIVATE
     "${PROJECT_BINARY_DIR}/generated" "${md4c_SOURCE_DIR}/src")
 target_link_libraries(website_application PUBLIC website_options Drogular::drogular md4c-html)
 
+# Prepared for a separate, explicitly opt-in Mini Store Demo Runtime.
+# Website itself does not register this service or accept demo session cookies.
+find_package(OpenSSL REQUIRED COMPONENTS Crypto)
+add_library(website_demo_runtime STATIC
+    src/demo_runtime/secure_token.cpp
+)
+target_include_directories(website_demo_runtime PUBLIC src)
+target_link_libraries(website_demo_runtime PUBLIC OpenSSL::Crypto)
+target_compile_features(website_demo_runtime PUBLIC cxx_std_20)
+
 add_executable(drogular_website src/main.cpp)
 target_link_libraries(drogular_website PRIVATE website_application)
 target_include_directories(drogular_website PRIVATE "${PROJECT_BINARY_DIR}/generated")
@@ -110,12 +120,16 @@ if(DROGULAR_WEBSITE_BUILD_TESTS)
         tests/application/website_application_tests.cpp
         tests/application/website_page_tests.cpp
         tests/examples/demo_catalog_config_tests.cpp
+        tests/demo_runtime/demo_session_registry_tests.cpp
         tests/documentation/documentation_repository_tests.cpp
         tests/http/website_http_tests.cpp
         tests/support/website_test_support.cpp
     )
-    target_link_libraries(website_tests PRIVATE website_application GTest::gtest_main Threads::Threads)
-    target_include_directories(website_tests PRIVATE tests)
+    target_link_libraries(website_tests PRIVATE website_application website_demo_runtime GTest::gtest_main Threads::Threads)
+    target_include_directories(website_tests PRIVATE
+        tests
+        "${drogular_SOURCE_DIR}/examples/mini_store"
+    )
     target_compile_definitions(website_tests PRIVATE
         WEBSITE_TEST_BINARY="$<TARGET_FILE:drogular_website>"
         WEBSITE_TEST_SOURCE_ROOT="${PROJECT_SOURCE_DIR}"
