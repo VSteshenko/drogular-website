@@ -5,7 +5,7 @@ This is an **independent application** built entirely on Drogular's public API.
 
 ## Status
 
-Website **0.1 — Stage E.2A (Demo Session Foundation)**.
+Website **0.1 — Stage E.2B (Mini Store Demo Runtime)**.
 
 Implemented:
 
@@ -44,16 +44,12 @@ checkout. Each session has its **own mutable catalog and orders**, a secure
 256-bit random token, fixed TTL, independent Reset Demo state and a hard
 capacity limit. The common Website process is deliberately unaffected.
 
-**Important: a working public Mini Store server is not included yet.**
-The upstream example still reads its global `MiniStoreStore` singleton; merely
-placing it in Docker or behind Nginx would not isolate visitors. This step
-adds the underlying state and deployment safeguards; Stage E.2B must connect
-**all** upstream pages, fragments and write actions to session-selected stores,
-provide safe start/reset endpoints, and pass two-visitor HTTP tests before we
-can turn on the Website's `MINI_STORE_READY` gate. See
-[`deploy/mini_store/README.md`](deploy/mini_store/README.md) for the exact
-contract and deployment checklist. Never expose the original Development
-example on the internet.
+Stage E.2B now includes a separate opt-in Mini Store executable, protecting
+all original pages, fragments and write actions with per-visitor state. It has
+**not been deployed publicly**; the Website launch link remains disabled until
+staging checks and deployment verification are complete. See
+[`deploy/mini_store/README.md`](deploy/mini_store/README.md) for the runtime,
+build commands, controls and security checklist.
 
 ## Requirements
 
@@ -287,5 +283,23 @@ tests/
 .github/workflows/ci.yml             Linux x64/ARM64 build-and-test workflow
 ```
 
-Next: **Stage E.2 — Isolated Mini Store Runtime**, then Stage F interactive examples.
-The Gallery is ready now, but does not claim public Live Demo availability.
+## Stage E.2B — Mini Store demo service (opt-in)
+
+An isolated `drogular_mini_store_demo` executable is now implemented in
+`src/demo_runtime/`, separately from the Website server. Set
+`-DDROGULAR_WEBSITE_BUILD_MINI_STORE_DEMO=ON` to build the runtime and enable
+real HTTP integration tests. The default remains **OFF** so the website can be
+built without starting or deploying the public demo.
+
+CMake adapts the pinned framework example into `build/generated/mini_store_demo_overlay`
+using `tools/prepare_mini_store_demo.py`. All original pages, actions and
+fragments resolve their `MiniStoreStore` and cart through the current visitor's
+bounded demo session instead of shared singleton services. The adapter rejects
+unknown upstream source changes during CMake configuration.
+
+Refer to `deploy/mini_store/README.md` for local launch, POST-only session start,
+Reset/End, cookie/Origin security controls, deployment warnings and tests.
+**No public deployment is performed and the Gallery launch link remains OFF**
+until the production deployment passes full integration and security review.
+
+Next: staging verification of Stage E.2B, then Stage F interactive examples.

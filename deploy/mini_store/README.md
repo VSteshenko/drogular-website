@@ -1,79 +1,88 @@
-# Mini Store Demo Runtime — Stage E.2
+# Mini Store Demo Runtime — Stage E.2B
 
-## Current implementation status
+This version adds a **separate** `drogular_mini_store_demo` executable. It is not
+part of the website process, and the website's launch button stays disabled
+until an operator has verified staging and explicitly configured its HTTPS URL.
 
-**E.2A (in this patch): session isolation foundation and deployment contract.**
-The production Mini Store executable has **not** been integrated. Neither the
-Website nor the supplied deployment templates start a public demo yet.
-Do **not** set `DROGULAR_WEBSITE_MINI_STORE_READY=1` at this stage.
+## Build and run locally
 
-The source of truth for Mini Store remains the pinned **Drogular `v0.26.1`**
-`examples/mini_store/` directory. This repository deliberately does not contain
-another copy of that example. We verified the access pattern against an older
-Drogular source archive, but the actual `v0.26.1` integration still requires
-compilation and tests against the pinned checkout.
+The CMake build fetches pinned Drogular `v0.26.1`, and the audited
+`tools/prepare_mini_store_demo.py` script copies its **existing** Mini Store to a
+build-only overlay. The script rewrites every store lookup to a per-visitor
+registry and replaces Drogular's shared cart session with visitor-owned cart
+state. It aborts configuration if the upstream call sites change, rather than
+silently reverting to shared data. No copy of Mini Store is checked into this
+repository; no changes to the Drogular framework are required.
 
-## E.2A — implemented components
+```bash
+cmake -S . -B build -DDROGULAR_WEBSITE_BUILD_MINI_STORE_DEMO=ON
+cmake --build build --parallel 4
+ctest --test-dir build --output-on-failure
+MINISTORE_DEMO_ENV=development \
+MINISTORE_DEMO_PUBLIC_ORIGIN=http://localhost:8083 \
+./build/drogular_mini_store_demo
+```
 
-- `src/demo_runtime/demo_session_registry.hpp`: generic bounded in-memory
-  registry, one independent state instance per cryptographically random token.
-- `src/demo_runtime/secure_token.cpp`: OpenSSL `RAND_bytes` generates a new
-  256-bit bearer token. No insecure fallback.
-- Fixed 30-minute session TTL, default capacity 32; when capacity is exhausted,
-  new sessions must be refused rather than evicting active visitors.
-- Session `reset()` replaces only one visitor's state, does not extend the TTL.
-- Expired sessions are reclaimed on access/start/cleanup. Closing a session
-  removes its state; server restart discards all demo sessions.
-- Tests instantiate the **real pinned `MiniStoreStore`** from the Drogular
-  source checkout and verify stock, orders, reset, capacity and concurrency.
-- `compose.example.yaml` and `nginx.example.conf` document resource limits,
-  a loopback-only upstream, HTTPS, proxy rate limits, and reduced privileges.
-  These are **deployment examples, not a pre-approved deployable runtime**.
+Open `http://localhost:8083/demo`, select **Start my demo** (POST), then use
+all original storefront and staff routes. Both full-page layouts have a
+**Demo Controls** bar at the **top** with **Reset Demo** and **End Session**.
+Select **Reset Demo**, then **Confirm reset** to clear this visitor's products,
+orders and cart. Closing the disclosure cancels without sending a request.
+**End Session** deletes the visitor's state immediately. Controls are
+localized in EN/DE and work without JavaScript. An unrecognised/expired token
+cannot access the storefront or mutations.
 
-The registry is intentionally a standalone static library. The Website process
-must not hold customer data, demo stores, or session cookies. The separate
-Demo Runtime executable should own its own registry.
+The controls are maintained once in `src/demo_runtime/overlay/` and inserted
+into both upstream layouts by `tools/prepare_mini_store_demo.py` at CMake
+configuration time. The same overlay copies the upstream static assets and
+translation catalogs before adding `demo-controls.css` and EN/DE messages.
+**Re-run CMake configuration** after updating these sources to regenerate the
+Mini Store overlay. No files under `_deps/drogular-src` need to be edited.
 
-## E.2B — required before production exposure
+## Security boundaries
 
-1. Verify the pinned Mini Store `v0.26.1` example sources and implement the
-   separate Demo Runtime executable using Drogular's public API. Remove
-   `MiniStoreStore` singleton registration in that runtime.
-2. Resolve `MiniStoreStore` from the registry **for every request**, including
-   storefront pages, staff pages, fragments, and every modifying action.
-   Never fall back to a shared mutable singleton or silently create a new
-   store when a visitor presents an unknown token.
-3. Provide `POST /demo/start` and `POST /demo/reset` (and optional close).
-   Implement Origin/Host and CSRF checks on all mutations. Reserve a session
-   slot only after rate-limit/CSRF checks; require a valid token for writes.
-   If full, respond with 503/429; do not evict active visitors.
-4. Set a host-only cookie such as `__Host-dg_demo` using Drogular's
-   `CookieOptions`: `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, no Domain;
-   reset must also clear the independent cart/session state. `SessionStore`
-   `session_id` is **not** the demo isolation token.
-5. Ensure order confirmation and Staff pages never read another visitor's
-   orders/customer data, including when an attacker guesses a different order
-   ID. Reject invalid/expired tokens and prevent URL traversal/open redirects.
-6. Cap mutable data per session too (orders, catalog items, cart quantities,
-   form-field lengths); max session count alone does not bound total memory.
-   Avoid persisting customer-submitted names and emails beyond their TTL.
-7. Run the Demo Runtime in Production with Developer Tools and runtime
-   diagnostics disabled. Limit body size, request rate, process memory, pids,
-   concurrency and connection timeouts; block internal egress at host/network
-   level. For a public demo, avoid persisting real customer information;
-   make it clear the checkout is simulated.
-8. Add real HTTP integration tests (two cookie jars, simultaneous checkouts,
-   modified Staff catalog, Reset, expired/missing token, invalid CSRF,
-   sessions cap, restart), then exercise the Nginx proxy under load.
-9. Only after publishing the audited runtime, set the Website deployment
-   variables `DROGULAR_WEBSITE_MINI_STORE_READY=1` and
-   `DROGULAR_WEBSITE_MINI_STORE_URL=https://<actual-host>`.
+- 256-bit random host-only bearer cookie `dg_demo_sid` (`HttpOnly`,
+  `SameSite=Strict`, `Secure` under HTTPS). Session is issued **only by POST**.
+- Every original Mini Store mutation and fragment route is guarded by a
+  session check. Every POST additionally requires an `Origin` header exactly
+  matching `MINISTORE_DEMO_PUBLIC_ORIGIN` (HTTPS in production).
+- A bounded, single-process in-memory registry manages one independent
+  `MiniStoreStore` and cart per visitor, with a default 30-minute fixed TTL,
+  maximum 32 concurrent visitors, and explicit Reset/End actions.
+- In-memory state disappears when the runtime restarts. Multiple replicas
+  require sticky routing or a later shared session backend; do not enable
+  active/active scaling with this version.
+- No Developer Tools and **no service worker** (to prevent visitor-specific
+  pages surviving via a prior browser cache). Do not share the demo hostname
+  with the official website or a previously deployed PWA.
+- The original example accepts editable customer fields; the welcome page
+  warns visitors not to enter personal data. Do not treat demo data as private
+  records or a real order processing system.
+- Only deploy behind HTTPS Nginx with rate limiting, `Cache-Control: no-store`
+  for dynamic pages, and a loopback-only host port. Drogular's `App::run()`
+  listens on `0.0.0.0` *inside* the container, so block direct external access.
 
-## Deployment examples
+Environment variables:
 
-`compose.example.yaml` assumes a verified Docker image that listens on port
-8083 and has writable state only in memory. It never exposes port 8083 to the
-public interface. `nginx.example.conf` is a starting point for HTTPS and basic
-edge limits; a network firewall and container isolation remain necessary.
-Check file paths and `nginx -t` before enabling. Do not combine Mini Store
-with the Website in one process or share its cookies/secrets.
+| Variable | Default | Required |
+| --- | --- | --- |
+| `MINISTORE_DEMO_ENV` | development | Set production on Oracle |
+| `MINISTORE_DEMO_PUBLIC_ORIGIN` | none | **Yes**; exact origin, HTTPS in production |
+| `MINISTORE_DEMO_PORT` | 8083 | Optional, 1–65535 |
+| `MINISTORE_DEMO_MAX_SESSIONS` | 32 | Optional, 1–32 |
+| `MINISTORE_DEMO_SESSION_TTL_SECONDS` | 1800 | Optional, 60–1800 |
+
+## Publishing
+
+The `compose.example.yaml` and `nginx.example.conf` are **templates**, not
+validated production deployments. Before publishing, verify test cases under
+Linux ARM64 with the exact deployed binary, test cookie flags through HTTPS,
+check upload/rate limits, and check that all controls operate with production
+`Origin` enforcement. Then set the Website's
+`DROGULAR_WEBSITE_MINI_STORE_READY=1` and
+`DROGULAR_WEBSITE_MINI_STORE_URL=https://...` to reveal its launch link.
+
+Security limitation: `Origin` + strict cookie mitigates common CSRF patterns,
+but the demo accepts user-generated text and is intended only for temporary
+synthetic data. Use a distinct origin, restrict access to external infrastructure
+and continue a security audit before treating it as production-safe.

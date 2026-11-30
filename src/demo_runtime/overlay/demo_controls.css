@@ -1,0 +1,127 @@
+/* Public Mini Store demo controls: shared by Storefront and Staff shells.
+   These controls sit outside the Drogular fragment-replacement targets. */
+.demo-toolbar {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1.25rem;
+    width: 100%;
+    padding: .8rem clamp(1rem, 3vw, 2rem);
+    background: var(--store-surface, #fff);
+    color: var(--store-text, #172033);
+    border-bottom: 2px solid var(--store-primary, #356cc2);
+    font: 500 .9rem/1.45 system-ui, sans-serif;
+}
+.demo-toolbar-intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .3rem .85rem;
+}
+.demo-toolbar-title {
+    font-weight: 750;
+}
+.demo-toolbar-description {
+    color: var(--store-text-muted, var(--store-text, #172033));
+    opacity: .8;
+}
+.demo-toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .55rem;
+}
+.demo-toolbar-actions form {
+    margin: 0;
+}
+.demo-toolbar-reset {
+    position: relative;
+}
+.demo-toolbar-reset > summary {
+    list-style: none;
+    cursor: pointer;
+}
+.demo-toolbar-reset > summary::-webkit-details-marker {
+    display: none;
+}
+.demo-toolbar-button {
+    box-sizing: border-box;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 2.45rem;
+    padding: .45rem .85rem;
+    border: 1px solid var(--store-border, #a4acb7);
+    border-radius: .55rem;
+    background: var(--store-surface, #fff);
+    color: var(--store-text, #172033);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+.demo-toolbar-button:hover {
+    border-color: var(--store-primary, #356cc2);
+}
+.demo-toolbar-button:focus-visible {
+    outline: 3px solid var(--store-primary, #356cc2);
+    outline-offset: 3px
+}
+.demo-toolbar-button-danger {
+    background: #b42318;
+    color: #fff;
+    border-color: #b42318;
+}
+.demo-toolbar-button-danger:hover {
+    background: #912018;
+    border-color: #912018;
+}
+.demo-toolbar-button-end {
+    background: transparent;
+}
+.demo-toolbar-confirm {
+    box-sizing: border-box;
+    position: absolute;
+    z-index: 45;
+    right: 0;
+    top: calc(100% + .55rem);
+    width: min(22rem, calc(100vw - 2rem));
+    padding: 1rem;
+    border: 1px solid var(--store-border, #a4acb7);
+    border-radius: .7rem;
+    background: var(--store-surface, #fff);
+    color: var(--store-text, #172033);
+    box-shadow: 0 12px 35px rgb(0 0 0 / 15%);
+}
+.demo-toolbar-confirm p {
+    margin: 0 0 .85rem;
+}
+.demo-toolbar-confirm small {
+    display: block;
+    margin-top: .65rem;
+    opacity: .8;
+}
+@media (max-width: 650px) {
+    .demo-toolbar {
+        align-items: flex-start;
+    }
+    .demo-toolbar-intro {
+        flex-direction: column;
+        gap: .15rem;
+    }
+    .demo-toolbar-actions {
+        width: 100%;
+    }
+    .demo-toolbar-actions > form, .demo-toolbar-actions > details {
+        flex: 1;
+    }
+    .demo-toolbar-actions .demo-toolbar-button {
+        width: 100%;
+    }
+    .demo-toolbar-confirm {
+        left: 0;
+        right: auto;
+    }
+}

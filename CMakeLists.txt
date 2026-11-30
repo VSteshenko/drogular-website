@@ -95,6 +95,58 @@ add_executable(drogular_website src/main.cpp)
 target_link_libraries(drogular_website PRIVATE website_application)
 target_include_directories(drogular_website PRIVATE "${PROJECT_BINARY_DIR}/generated")
 
+# Separate executable: never put visitor stores inside the website process.
+# Generate a reviewed adapter overlay from the pinned upstream Mini Store.
+option(DROGULAR_WEBSITE_BUILD_MINI_STORE_DEMO "Build the isolated Mini Store demo runtime" OFF)
+if(DROGULAR_WEBSITE_BUILD_MINI_STORE_DEMO)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    set(MINI_STORE_DEMO_SOURCE_ROOT "${drogular_SOURCE_DIR}/examples/mini_store")
+    set(MINI_STORE_DEMO_OVERLAY "${PROJECT_BINARY_DIR}/generated/mini_store_demo_overlay")
+    execute_process(
+        COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/prepare_mini_store_demo.py"
+                --source "${MINI_STORE_DEMO_SOURCE_ROOT}"
+                --output "${MINI_STORE_DEMO_OVERLAY}"
+        RESULT_VARIABLE _website_mini_store_adapter_result
+        OUTPUT_VARIABLE _website_mini_store_adapter_output
+        ERROR_VARIABLE _website_mini_store_adapter_error
+    )
+    if(NOT _website_mini_store_adapter_result EQUAL 0)
+        message(FATAL_ERROR "Mini Store source adaptation rejected: ${_website_mini_store_adapter_error}")
+    endif()
+    message(STATUS "${_website_mini_store_adapter_output}")
+    # Templates must come from the adapted overlay, not from Drogular's
+    # unmodified example: the landing page and demo banners live there.
+    foreach(_template IN ITEMS
+            demo_welcome.html
+            layouts/storefront.html
+            layouts/staff.html)
+        if(NOT EXISTS "${MINI_STORE_DEMO_OVERLAY}/templates/${_template}")
+            message(FATAL_ERROR
+                "Mini Store Demo template missing from generated overlay: ${_template}")
+        endif()
+    endforeach()
+    # The generated demo overlays upstream public assets and translations.
+    if(NOT EXISTS "${MINI_STORE_DEMO_OVERLAY}/public/demo-controls.css")
+        message(FATAL_ERROR "Mini Store Demo controls stylesheet not generated")
+    endif()
+    foreach(_locale IN ITEMS en de)
+        if(NOT EXISTS "${MINI_STORE_DEMO_OVERLAY}/resources/localization/${_locale}.json")
+            message(FATAL_ERROR "Mini Store Demo ${_locale} translations not generated")
+        endif()
+    endforeach()
+    configure_file(src/demo_runtime/mini_store_demo_build_config.hpp.in
+        "${PROJECT_BINARY_DIR}/generated/mini_store_demo_build_config.hpp" @ONLY)
+    add_executable(drogular_mini_store_demo src/demo_runtime/mini_store_demo_main.cpp)
+    target_include_directories(drogular_mini_store_demo PRIVATE
+        "${MINI_STORE_DEMO_OVERLAY}"
+        src
+        "${PROJECT_BINARY_DIR}/generated"
+    )
+    target_link_libraries(drogular_mini_store_demo PRIVATE
+        website_demo_runtime Drogular::drogular)
+    target_compile_features(drogular_mini_store_demo PRIVATE cxx_std_20)
+endif()
+
 option(DROGULAR_WEBSITE_BUILD_TESTS "Build website tests" ON)
 if(DROGULAR_WEBSITE_BUILD_TESTS)
     include(CTest)
@@ -121,6 +173,7 @@ if(DROGULAR_WEBSITE_BUILD_TESTS)
         tests/application/website_page_tests.cpp
         tests/examples/demo_catalog_config_tests.cpp
         tests/demo_runtime/demo_session_registry_tests.cpp
+        tests/demo_runtime/mini_store_demo_security_tests.cpp
         tests/documentation/documentation_repository_tests.cpp
         tests/http/website_http_tests.cpp
         tests/support/website_test_support.cpp
@@ -137,6 +190,15 @@ if(DROGULAR_WEBSITE_BUILD_TESTS)
         WEBSITE_TEST_DOCS_ROOT="${WEBSITE_BUILD_DOCS_ROOT}"
     )
     add_dependencies(website_tests drogular_website)
+    if(DROGULAR_WEBSITE_BUILD_MINI_STORE_DEMO)
+        target_sources(website_tests PRIVATE
+            tests/demo_runtime/mini_store_demo_http_tests.cpp
+        )
+        target_compile_definitions(website_tests PRIVATE
+            MINI_STORE_DEMO_TEST_BINARY="$<TARGET_FILE:drogular_mini_store_demo>"
+        )
+        add_dependencies(website_tests drogular_mini_store_demo)
+    endif()
 
     include(GoogleTest)
     # Website resources (templates/, public/, resources/localization/) are

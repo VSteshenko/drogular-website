@@ -1,0 +1,21 @@
+<section class="demo-toolbar" aria-label="{{ t('demo.toolbar.label') }}">
+    <div class="demo-toolbar-intro">
+        <strong class="demo-toolbar-title">{{ t('demo.toolbar.title') }}</strong>
+        <span class="demo-toolbar-description">{{ t('demo.toolbar.description') }}</span>
+    </div>
+    <div class="demo-toolbar-actions">
+        <details class="demo-toolbar-reset">
+            <summary class="demo-toolbar-button demo-toolbar-button-reset">{{ t('demo.toolbar.reset') }}</summary>
+            <div class="demo-toolbar-confirm" role="group" aria-label="{{ t('demo.toolbar.confirm_label') }}">
+                <p>{{ t('demo.toolbar.confirm_message') }}</p>
+                <form method="post" action="/demo/reset">
+                    <button class="demo-toolbar-button demo-toolbar-button-danger" type="submit">{{ t('demo.toolbar.confirm_reset') }}</button>
+                </form>
+                <small>{{ t('demo.toolbar.cancel_hint') }}</small>
+            </div>
+        </details>
+        <form method="post" action="/demo/end">
+            <button type="submit" class="demo-toolbar-button demo-toolbar-button-end">{{ t('demo.toolbar.end') }}</button>
+        </form>
+    </div>
+</section>

@@ -1,7 +1,5 @@
-# E.2 deployment example — NOT directly runnable with upstream Mini Store.
-# Do NOT set MINISTORE_DEMO_IMAGE to the unmodified Drogular example:
-# it still has a shared singleton MiniStoreStore and Development profile.
-# Use only after E.2B integration has passed isolation and security tests.
+# E.2B deployment example — only an audited drogular_mini_store_demo image.
+# Requires TLS reverse proxy, firewall and staging/ARM64 verification.
 services:
   mini-store-demo:
     image: ${MINISTORE_DEMO_IMAGE:?Supply an audited isolated Mini Store runtime image}
@@ -23,5 +21,6 @@ services:
     environment:
       MINISTORE_DEMO_PORT: "8083"
       MINISTORE_DEMO_ENV: production
+      MINISTORE_DEMO_PUBLIC_ORIGIN: ${MINISTORE_DEMO_PUBLIC_ORIGIN:?Supply the public HTTPS origin}
       MINISTORE_DEMO_MAX_SESSIONS: "32"
       MINISTORE_DEMO_SESSION_TTL_SECONDS: "1800"
