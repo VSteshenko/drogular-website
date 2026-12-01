@@ -126,6 +126,7 @@ constexpr auto translationKeys = std::to_array<std::string_view>({
         "releases.current",
         "releases.current.text",
         "releases.history",
+        "releases.v027",
         "releases.v026",
         "releases.v025",
         "releases.v024",

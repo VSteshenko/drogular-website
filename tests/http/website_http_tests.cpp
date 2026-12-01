@@ -91,7 +91,8 @@ void verifyHttp(std::string_view mode) {
     EXPECT_NE(germanAbout->body.find("Unsere Grundsätze"), std::string::npos);
     const auto releases = website::test::httpGet(port, "/releases");
     ASSERT_TRUE(releases.has_value());
-    EXPECT_NE(releases->body.find("v0.26.1"), std::string::npos);
+    EXPECT_NE(releases->body.find("v0.27.1"), std::string::npos);
+    EXPECT_NE(releases->body.find("v0.26.1"), std::string::npos); // History remains visible.
 
     // Both design assets must be served by the real static file route.
     const auto stylesheet = website::test::httpGet(port, "/assets/site-0.1.css");
@@ -116,35 +117,41 @@ void verifyHttp(std::string_view mode) {
 
     // Documentation comes from the pinned Drogular Git tag and is rendered
     // via the same shared site layout (including EN/DE and theme metadata).
-    const auto docs = website::test::httpGet(port, "/docs/v0.26.1");
+    const auto docs = website::test::httpGet(port, "/docs/v0.27.1");
     ASSERT_TRUE(docs.has_value());
     EXPECT_EQ(docs->status, 200);
     EXPECT_NE(docs->body.find("docs-article"), std::string::npos);
     EXPECT_NE(docs->body.find("Drogular"), std::string::npos);
 
+    const auto healthGuide = website::test::httpGet(port,
+        "/docs/v0.27.1/architecture/health-readiness");
+    ASSERT_TRUE(healthGuide.has_value());
+    EXPECT_EQ(healthGuide->status, 200);
+    EXPECT_NE(healthGuide->body.find("Health and Readiness"), std::string::npos);
+
     const auto guide = website::test::httpGet(port,
-        "/docs/v0.26.1/getting-started/components");
+        "/docs/v0.27.1/getting-started/components");
     ASSERT_TRUE(guide.has_value());
     EXPECT_EQ(guide->status, 200);
     EXPECT_NE(guide->body.find("language-cpp"), std::string::npos);
-    EXPECT_NE(guide->body.find("/docs/v0.26.1"), std::string::npos);
+    EXPECT_NE(guide->body.find("/docs/v0.27.1"), std::string::npos);
 
     const auto germanDocs = website::test::httpGet(port,
-        "/de/docs/v0.26.1/getting-started/components");
+        "/de/docs/v0.27.1/getting-started/components");
     ASSERT_TRUE(germanDocs.has_value());
     EXPECT_EQ(germanDocs->status, 200);
     EXPECT_NE(germanDocs->body.find("lang=\"de\""), std::string::npos);
-    EXPECT_NE(germanDocs->body.find("/de/docs/v0.26.1"), std::string::npos);
+    EXPECT_NE(germanDocs->body.find("/de/docs/v0.27.1"), std::string::npos);
 
     const auto search = website::test::httpGet(port,
-        "/docs/v0.26.1/search?q=components");
+        "/docs/v0.27.1/search?q=components");
     ASSERT_TRUE(search.has_value());
     EXPECT_EQ(search->status, 200);
     EXPECT_NE(search->body.find("docs-result"), std::string::npos);
     EXPECT_NE(search->body.find("Components"), std::string::npos);
 
     const auto notFoundDoc = website::test::httpGet(port,
-        "/docs/v0.26.1/getting-started/does-not-exist");
+        "/docs/v0.27.1/getting-started/does-not-exist");
     ASSERT_TRUE(notFoundDoc.has_value());
     EXPECT_EQ(notFoundDoc->status, 404);
 

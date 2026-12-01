@@ -20,7 +20,8 @@ SESSION_CALLS = {
 }
 COOKIE_CHAIN = '.cookie("session_id", session->get("_id").value())'
 
-# These call-site counts are audited against the pinned Mini Store v0.26.1.
+# Fail-closed expectations from the last reviewed Mini Store adapter (v0.26.1).
+# Revalidate these against v0.27.1 with the demo enabled before deployment.
 # Intentionally require explicit review whenever upstream changes an access path.
 EXPECTED_STORES = 19
 EXPECTED_SESSIONS = {

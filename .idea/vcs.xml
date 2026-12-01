@@ -3,5 +3,7 @@
   <component name="VcsDirectoryMappings">
     <mapping directory="" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/build/_deps/drogular-src" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/cmake-build-debug-027/_deps/drogular-src" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/cmake-build-debug-027/_deps/md4c-src" vcs="Git" />
   </component>
 </project>

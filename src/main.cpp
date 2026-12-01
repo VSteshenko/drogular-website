@@ -41,10 +41,9 @@ int main(int argc, char* argv[]) {
         std::cout << "Drogular Website " << DROGULAR_WEBSITE_VERSION
                   << " [" << website::environmentToString(options.environment)
                   << "] listening on port " << options.port << std::endl;
-        app.staticFiles(
-           "/assets",
-           "public")
-           .run(options.port);
+        // Asset routes are registered by configureApplication().
+        // Registering them again here creates duplicate route handlers.
+        app.run(options.port);
 
         return EXIT_SUCCESS;
     } catch (const std::exception& error) {

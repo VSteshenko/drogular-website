@@ -8,6 +8,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(FetchContent)
 
+# Website and all Demo Runtime overlays consume the same audited Drogular tag.
+# Update only this version after reviewing upstream compatibility.
+set(WEBSITE_FRAMEWORK_VERSION "v0.27.1")
+
 # Website is a separate consumer of Drogular; do not build the framework's
 # examples, tests or tools as part of this application.
 set(DROGULAR_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -17,13 +21,12 @@ set(DROGULAR_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(
     drogular
     GIT_REPOSITORY https://github.com/VSteshenko/drogular.git
-    GIT_TAG v0.26.1
+    GIT_TAG "${WEBSITE_FRAMEWORK_VERSION}"
 )
 FetchContent_MakeAvailable(drogular)
 
 # Documentation is always copied from the same pinned framework checkout.
 # The sources in the Website repository are not a second, stale copy of docs/.
-set(WEBSITE_FRAMEWORK_VERSION "v0.26.1")
 set(WEBSITE_BUILD_DOCS_ROOT "${PROJECT_BINARY_DIR}/website-docs")
 file(MAKE_DIRECTORY "${WEBSITE_BUILD_DOCS_ROOT}/${WEBSITE_FRAMEWORK_VERSION}")
 file(COPY "${drogular_SOURCE_DIR}/docs/"

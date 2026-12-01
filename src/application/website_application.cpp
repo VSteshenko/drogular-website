@@ -51,7 +51,9 @@ void configureApplication(drogular::App& app, const WebsiteOptions& options) {
         });
 
     app.templateRoot("templates");
-    app.staticFiles("/assets", "public");
+    // Drogular 0.27: register the asset directory once and use the
+    // recursive static route to serve both root-level and nested assets.
+    app.staticFiles("/assets", "public", true);
     registerHomeRoutes(app);
     registerAboutRoutes(app);
     registerReleaseRoutes(app);

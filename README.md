@@ -55,13 +55,15 @@ build commands, controls and security checklist.
 
 - CMake 3.24+ and a C++20 compiler
 - Drogon installed and findable by CMake (`find_package(Drogon REQUIRED)`)
-- Git access on first configure to fetch Drogular `v0.26.1`
+- Git access on first configure to fetch Drogular `v0.27.1`
 - MD4C 0.5.2 (fetched during CMake configure for Markdown conversion)
 - GoogleTest 1.17.0 for tests (found locally or fetched automatically; disable with `-DDROGULAR_WEBSITE_BUILD_TESTS=OFF`)
 
-The framework is pinned to **Drogular `v0.26.1`** in `CMakeLists.txt`.
+The framework is pinned to **Drogular `v0.27.1`** in `CMakeLists.txt`.
 Do not track the framework's development branch in production.
-The 0.26 release is currently published under the `v0.26.1` Git tag.
+Drogular 0.27.1 was released on 29 November 2026. Features such as health/readiness,
+recursive static files and authentication/authorization policies are opt-in;
+changing this tag does not enable them or secure existing routes.
 For a clean dependency upgrade if an old CMake FetchContent checkout is stale,
 configure in a new build directory.
 
@@ -96,9 +98,9 @@ Open <http://localhost:8080/>. Public assets are served under `/assets`.
 | `/examples` | `/de/examples` |
 | `/releases` | `/de/releases` |
 | `/docs` (redirect) | `/de/docs` (redirect) |
-| `/docs/v0.26.1` | `/de/docs/v0.26.1` |
-| `/docs/v0.26.1/getting-started/installation` | `/de/docs/v0.26.1/getting-started/installation` |
-| `/docs/v0.26.1/search?q=router` | `/de/docs/v0.26.1/search?q=router` |
+| `/docs/v0.27.1` | `/de/docs/v0.27.1` |
+| `/docs/v0.27.1/getting-started/installation` | `/de/docs/v0.27.1/getting-started/installation` |
+| `/docs/v0.27.1/search?q=router` | `/de/docs/v0.27.1/search?q=router` |
 
 The language selector uses explicit localized URLs, so it works without JS,
 cookies or server-side language negotiation. HTML `lang`, SEO alternate links,
@@ -129,7 +131,7 @@ exit; port 0 is intentionally prohibited.
 ## Stage E.1 — Demo Gallery and launch controls
 
 The gallery is real SSR content in the Website process; examples remain in the
-**Drogular framework repository**, pinned at `v0.26.1`. It does not build or
+**Drogular framework repository**, pinned at `v0.27.1`. It does not build or
 modify Mini Store and does not run a mini-store server inside the Website.
 
 A Mini Store **Launch demo** button is rendered only when BOTH variables are
@@ -152,15 +154,17 @@ variables form an explicit publication gate, not an automated security check.
 network access and resource limits; disable Developer Tools and diagnostics;
 implement per-visitor data isolation and reset/TTL cleanup; guard staff and
 write actions; verify HTTPS, session boundaries, safe errors and rate limits.
-In the pinned Mini Store example, `MiniStoreStore` is registered as a singleton
-and user-visible staff actions mutate shared data: do **not** expose that
-unmodified example on the public internet. These conditions form **Stage E.2**.
+The original Mini Store uses a shared `MiniStoreStore` singleton, so do **not**
+expose that unmodified upstream example on the public internet. Stage E.2 uses
+a separately built, adapted Demo Runtime with isolated visitor state.
+After a framework upgrade, verify the adapter's fail-closed checks and all
+Mini Store HTTP isolation tests before enabling the public launch link.
 
 ## Documentation source and deployment
 
 The Website does **not** copy or edit framework Markdown inside its own source
-repository. CMake copies `docs/` from the pinned `v0.26.1` Drogular checkout
-into `build/website-docs/v0.26.1/` during configuration. The application reads
+repository. CMake copies `docs/` from the pinned `v0.27.1` Drogular checkout
+into `build/website-docs/v0.27.1/` during configuration. The application reads
 and indexes this snapshot once, on the first docs request, using the Website's
 singleton `DocumentationRepository`. No external database or search service.
 Search is deliberately simple case-insensitive ranking over the pinned
@@ -177,8 +181,8 @@ DROGULAR_WEBSITE_DOCS_ROOT=/srv/drogular-website/website-docs \
 Avoid relying on the build directory's absolute path after deployment. For a
 future release, place older pinned snapshots into the same root under their
 version name (e.g. `v0.25.0`); the Portal automatically discovers them and
-exposes a version selector. Stage D only ships `v0.26.1`, so it does not falsely
-advertise missing historical documentation. Page metadata/navigation are
+exposes a version selector. This deployment packages only `v0.27.1` documentation, so it does not
+falsely advertise missing historical documentation. Page metadata/navigation are
 translated into EN/DE; technical Markdown stays in its original English until
 translations are available. The URL locale is preserved for internal links.
 
@@ -303,3 +307,36 @@ Reset/End, cookie/Origin security controls, deployment warnings and tests.
 until the production deployment passes full integration and security review.
 
 Next: staging verification of Stage E.2B, then Stage F interactive examples.
+
+## Drogular 0.27 migration and feature adoption
+
+- Framework source: exactly `v0.27.1`, set in the single
+  `WEBSITE_FRAMEWORK_VERSION` CMake variable and used by `FetchContent`.
+- Docs: the CMake snapshot, links, search, localized navigation and tests
+  all target `/docs/v0.27.1` (or `/de/docs/v0.27.1`). The previous 0.26 release
+  still appears in the *historical* Releases page, but older docs are not
+  published until an explicit snapshot is added.
+- Mini Store: the adapter's audited call-site and route checks remain strict;
+  the 0.27 upstream input is **not assumed compatible** merely because CMake
+  configures the core website. Configure with
+  `-DDROGULAR_WEBSITE_BUILD_MINI_STORE_DEMO=ON` and rerun its HTTP tests.
+- Health/Readiness: Drogular 0.27 offers opt-in `/health/live` and
+  `/health/ready`. Enable and restrict them as part of Stage E.2C (reverse
+  proxy, access policy and deployment checks); they are not made publicly
+  accessible merely by this dependency upgrade.
+- Principal, authentication adapters and route policies are likewise opt-in.
+  The Website and Mini Store remain on their explicitly reviewed application
+  security paths until we add and test those features in a separate step.
+
+### Recommended verification after upgrading
+
+```bash
+cmake -S . -B cmake-build-027 -DCMAKE_BUILD_TYPE=Debug \
+  -DDROGULAR_WEBSITE_BUILD_MINI_STORE_DEMO=ON
+cmake --build cmake-build-027 --parallel 8
+ctest --test-dir cmake-build-027 --output-on-failure
+```
+
+Using a new CMake build directory avoids accidentally keeping the old
+`v0.26.1` FetchContent checkout. Keep the public Mini Store launch gated
+until the 0.27 adapter and its integration tests pass.
