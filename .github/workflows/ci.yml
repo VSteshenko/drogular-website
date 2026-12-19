@@ -50,7 +50,8 @@ jobs:
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/drogon-install" \
-            -DDROGULAR_WEBSITE_BUILD_TESTS=ON
+            -DDROGULAR_WEBSITE_BUILD_TESTS=ON \
+            -DDROGULAR_WEBSITE_BUILD_MINI_STORE_DEMO=ON
 
       - name: Build Website
         run: cmake --build build --parallel 2

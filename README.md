@@ -306,7 +306,7 @@ Reset/End, cookie/Origin security controls, deployment warnings and tests.
 **No public deployment is performed and the Gallery launch link remains OFF**
 until the production deployment passes full integration and security review.
 
-Next: staging verification of Stage E.2B, then Stage F interactive examples.
+Next: Stage E.2C container packaging and deployment verification, then Stage F interactive examples.
 
 ## Drogular 0.27 migration and feature adoption
 
@@ -340,3 +340,47 @@ ctest --test-dir cmake-build-027 --output-on-failure
 Using a new CMake build directory avoids accidentally keeping the old
 `v0.26.1` FetchContent checkout. Keep the public Mini Store launch gated
 until the 0.27 adapter and its integration tests pass.
+
+## Stage E.2C — Production packaging & verification
+
+A Docker multi-stage build and an Oracle deployment guide are provided in
+`deploy/oracle/`. Drogular Website and the isolated Mini Store use **separate
+images and processes**. This stage prepares a reproducible Linux ARM64 release;
+it does **not** publish the demo or enable the Gallery's launch button.
+
+- `deploy/Dockerfile`: two production image targets, `website` and `mini-store`.
+- `deploy/oracle/compose.yaml`: loopback-bound services with health checks,
+  unprivileged users and resource limits.
+- `deploy/oracle/nginx.example.conf`: HTTPS proxy for both hosts; all
+  `/health/` and internal Drogular diagnostics routes are blocked publicly.
+- `deploy/oracle/verify.sh`: local readiness and content checks.
+- `deploy/oracle/deploy.sh`: candidate deployment with automatic rollback to
+  prior image pins if probes fail (same-host restart, not zero-downtime).
+
+Read `deploy/oracle/README.md` for image builds, smoke verification, rollback,
+public endpoint checks, and safety requirements. `MINISTORE_DEMO_CONTENT_ROOT`
+is required in production and points to the generated Mini Store overlay (with
+`templates/`, `public/`, and `resources/localization/`). The official Website
+uses `DROGULAR_WEBSITE_DOCS_ROOT` for the deployed versioned snapshot.
+
+## Stage E.2C.1 — Production-parity container tests
+
+The ARM64 GitHub Actions container workflow now launches **the exact same**
+`deploy/oracle/compose.yaml` used on Oracle, rather than a relaxed `docker run`.
+It waits for both services' health checks, probes the Website and Mini Store
+HTTP routes, and verifies read-only filesystems, unprivileged UID, writable
+`/tmp` tmpfs mounts, resource limits, separate networks, and loopback-only
+ports using `deploy/oracle/verify_container_security.py`. Finally it scans
+both containers' logs (including stderr) for filesystem errors such as
+`Permission denied` and `Read-only file system`, even if HTTP probes pass.
+
+The verification script has standalone Python unit tests:
+
+```bash
+python3 -m unittest discover -s tests/deployment -p 'test_*.py' -v
+```
+
+On workflow failure, container status and the final 250 log lines are printed
+**before** the containers are removed. See `deploy/oracle/README.md` for the
+same manual staging procedure; GitHub Actions does not deploy to Oracle or
+make the Mini Store public.

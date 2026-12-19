@@ -26,6 +26,13 @@ void verifyHttp(std::string_view mode) {
 
     ASSERT_TRUE(homepage.has_value()) << "HTTP server did not respond: " << mode;
     ASSERT_EQ(homepage->status, 200);
+    // Drogular 0.27.1 builtin health routes are opt-in. The reverse proxy
+    // must hide them from public clients, while localhost probes can use them.
+    for (std::string_view healthPath : {"/health/live", "/health/ready"}) {
+        const auto health = website::test::httpGet(port, healthPath);
+        ASSERT_TRUE(health.has_value()) << healthPath;
+        EXPECT_EQ(health->status, 200) << healthPath;
+    }
     // Validate the actual SSR layout, nested Home component, and navigation.
     EXPECT_NE(homepage->body.find("<!doctype html>"), std::string::npos);
     EXPECT_NE(homepage->body.find("<title>Drogular"), std::string::npos);

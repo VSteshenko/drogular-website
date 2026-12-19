@@ -1,0 +1,62 @@
+name: Container Verify ARM64
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  container-arm64:
+    name: Linux ARM64 production-parity smoke
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    # These are disposable CI images and a non-public example origin.
+    # The exact deployment Compose configuration is used below.
+    env:
+      COMPOSE_PROJECT_NAME: dg-e2c-ci
+      WEBSITE_IMAGE: drogular-website:e2c
+      MINISTORE_DEMO_IMAGE: drogular-mini-store:e2c
+      MINISTORE_DEMO_PUBLIC_ORIGIN: https://store.demo.example.org
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test production-parity assertions
+        shell: bash
+        run: python3 -m unittest discover -s tests/deployment -p 'test_*.py' -v
+      - name: Build Website and Mini Store images
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build --platform linux/arm64 --target website \
+            -f deploy/Dockerfile -t "$WEBSITE_IMAGE" .
+          docker build --platform linux/arm64 --target mini-store \
+            -f deploy/Dockerfile -t "$MINISTORE_DEMO_IMAGE" .
+      - name: Start using the production Compose configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker compose -f deploy/oracle/compose.yaml config --quiet
+          docker compose -f deploy/oracle/compose.yaml up --detach --wait --wait-timeout 180
+      - name: Verify HTTP routes and filesystem security
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Request dynamic/static paths before scanning the logs, so any
+          # errors triggered during HTTP handling also fail the workflow.
+          ./deploy/oracle/verify.sh
+          python3 deploy/oracle/verify_container_security.py \
+            --project-name "$COMPOSE_PROJECT_NAME"
+      - name: Diagnose failed containers
+        if: failure()
+        shell: bash
+        run: |
+          docker compose -f deploy/oracle/compose.yaml ps --all || true
+          docker compose -f deploy/oracle/compose.yaml logs --timestamps --no-color --tail=250 || true
+          docker ps -a || true
+      - name: Cleanup containers
+        if: always()
+        shell: bash
+        run: docker compose -f deploy/oracle/compose.yaml down --remove-orphans || true

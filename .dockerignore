@@ -1,0 +1,14 @@
+.git
+.github
+cmake-build-*
+build/
+Testing/
+*.zip
+*.patch
+*.log
+.DS_Store
+__pycache__/
+*.pyc
+.env
+.env.*
+!*.env.example

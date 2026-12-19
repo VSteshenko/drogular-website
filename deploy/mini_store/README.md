@@ -1,3 +1,7 @@
+> Stage E.2C: for actual container packaging and Oracle deployment, see
+> `deploy/oracle/README.md`. This document describes the Mini Store runtime
+> and remains useful for local debugging.
+
 # Mini Store Demo Runtime — Stage E.2B
 
 This version adds a **separate** `drogular_mini_store_demo` executable. It is not
@@ -6,7 +10,7 @@ until an operator has verified staging and explicitly configured its HTTPS URL.
 
 ## Build and run locally
 
-The CMake build fetches pinned Drogular `v0.26.1`, and the audited
+The CMake build fetches pinned Drogular `v0.27.1`, and the audited
 `tools/prepare_mini_store_demo.py` script copies its **existing** Mini Store to a
 build-only overlay. The script rewrites every store lookup to a per-visitor
 registry and replaces Drogular's shared cart session with visitor-owned cart

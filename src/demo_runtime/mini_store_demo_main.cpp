@@ -27,11 +27,15 @@
 #include <drogular/file_translation_provider.hpp>
 #include <drogular/static_file_cache_profile.hpp>
 #include <drogular/translation_provider.hpp>
+#include <drogular/health.hpp>
+
+#include <drogon/drogon.h>
 
 #include <charconv>
 #include <chrono>
 #include <cstdlib>
 #include <iostream>
+#include <filesystem>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -76,11 +80,57 @@ int main() {
             throw std::runtime_error("MINISTORE_DEMO_PUBLIC_ORIGIN must be the exact public origin; HTTPS required in production");
         }
 
+        // The build-tree paths are for local development. Container images
+        // package the generated overlay separately, under a fixed content root.
+        namespace fs = std::filesystem;
+        const auto* contentRootEnv = std::getenv("MINISTORE_DEMO_CONTENT_ROOT");
+        if (production && (!contentRootEnv || !*contentRootEnv)) {
+            throw std::runtime_error("MINISTORE_DEMO_CONTENT_ROOT is required in production");
+        }
+        if (contentRootEnv && *contentRootEnv &&
+            !fs::path(contentRootEnv).is_absolute()) {
+            throw std::runtime_error("MINISTORE_DEMO_CONTENT_ROOT must be absolute");
+        }
+        const auto templates = contentRootEnv && *contentRootEnv
+            ? fs::path(contentRootEnv) / "templates"
+            : fs::path(MINI_STORE_DEMO_TEMPLATE_ROOT);
+        const auto publicRoot = contentRootEnv && *contentRootEnv
+            ? fs::path(contentRootEnv) / "public"
+            : fs::path(MINI_STORE_DEMO_PUBLIC_ROOT);
+        const auto translations = contentRootEnv && *contentRootEnv
+            ? fs::path(contentRootEnv) / "resources/localization"
+            : fs::path(MINI_STORE_DEMO_TRANSLATION_ROOT);
+        const auto contentAvailable = [templates, publicRoot, translations] {
+            return fs::is_regular_file(templates / "demo_welcome.html") &&
+                fs::is_regular_file(templates / "layouts/storefront.html") &&
+                fs::is_regular_file(templates / "layouts/staff.html") &&
+                fs::is_regular_file(publicRoot / "demo-controls.css") &&
+                fs::is_regular_file(translations / "en.json") &&
+                fs::is_regular_file(translations / "de.json");
+        };
+        if (!contentAvailable()) {
+            throw std::runtime_error("Mini Store Demo content files are unavailable");
+        }
+
+        // Match the read-only, non-root production container. Drogon creates
+        // temporary upload subdirectories at startup even without file uploads.
+        if (production) {
+            drogon::app().setUploadPath("/tmp/drogular-mini-store-uploads");
+        }
+
         drogular::App app;
         app.disableDeveloperTools();
+        app.enableHealthEndpoints();
+        app.health().add("mini-store-content", [contentAvailable] {
+            if (!contentAvailable()) {
+                return drogular::HealthCheckResult{
+                    drogular::HealthStatus::Unhealthy, "Demo resources unavailable"};
+            }
+            return drogular::HealthCheckResult{drogular::HealthStatus::Healthy, "Ready"};
+        });
         app.ui().interactions()
-            .templateRoot(MINI_STORE_DEMO_TEMPLATE_ROOT)
-            .staticFiles("/assets", MINI_STORE_DEMO_PUBLIC_ROOT)
+            .templateRoot(templates)
+            .staticFiles("/assets", publicRoot, true)
             .templateCache(production)
             .staticFileCacheProfile(production ? drogular::StaticFileCacheProfile::Production
                                                : drogular::StaticFileCacheProfile::Development)
@@ -89,8 +139,8 @@ int main() {
         // No service worker: cached pages must never survive a demo reset.
         app.expressionFunction("t", miniStoreTranslationExpressionFunction());
         app.services().addFactory<drogular::TranslationProvider>(
-            drogular::ServiceLifetime::Singleton, [] {
-                return std::make_shared<drogular::FileTranslationProvider>(MINI_STORE_DEMO_TRANSLATION_ROOT, "en");
+            drogular::ServiceLifetime::Singleton, [translations] {
+                return std::make_shared<drogular::FileTranslationProvider>(translations, "en");
             });
         app.services().registerService<dr::MiniStoreDemoSessions>(
             std::make_shared<dr::MiniStoreDemoSessions>(dr::MiniStoreDemoSessions::Limits{

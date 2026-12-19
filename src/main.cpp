@@ -4,6 +4,8 @@
 
 #include <drogular/app.hpp>
 
+#include <drogon/drogon.h>
+
 #include <cstdlib>
 #include <exception>
 #include <iostream>
@@ -38,6 +40,13 @@ int main(int argc, char* argv[]) {
 
         drogular::App app;
         website::configureApplication(app, options);
+        website::registerWebsiteHealth(app);
+        // The production image runs as a non-root user and its content root
+        // is read-only. Drogon always prepares temporary upload directories.
+        // Keep them on the container's writable /tmp tmpfs instead.
+        if (options.environment == website::Environment::Production) {
+            drogon::app().setUploadPath("/tmp/drogular-website-uploads");
+        }
         std::cout << "Drogular Website " << DROGULAR_WEBSITE_VERSION
                   << " [" << website::environmentToString(options.environment)
                   << "] listening on port " << options.port << std::endl;

@@ -38,17 +38,36 @@ configure_file(src/features/documentation/documentation_config.hpp.in
 
 # Small, native CommonMark renderer (MIT). No JS framework or Markdown CDN.
 set(BUILD_MD2HTML_EXECUTABLE OFF CACHE BOOL "" FORCE)
-# Static MD4C avoids an extra shared-library dependency on the Oracle VM.
+# MD4C 0.5.2 defaults BUILD_SHARED_LIBS to ON on Linux. Its old CMake
+# policy scope can ignore an ordinary parent variable. Force the CACHE option
+# while adding MD4C, then restore both cache and non-cache values so the
+# website does not change how other dependencies are built.
+get_property(_website_had_shared_cache CACHE BUILD_SHARED_LIBS PROPERTY TYPE SET)
+if(_website_had_shared_cache)
+    get_property(_website_prior_shared_cache CACHE BUILD_SHARED_LIBS PROPERTY VALUE)
+endif()
 if(DEFINED BUILD_SHARED_LIBS)
     set(_website_prior_build_shared_libs "${BUILD_SHARED_LIBS}")
     set(_website_had_build_shared_libs TRUE)
 endif()
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build MD4C statically" FORCE)
 set(BUILD_SHARED_LIBS OFF)
 FetchContent_Declare(md4c
     GIT_REPOSITORY https://github.com/mity/md4c.git
     GIT_TAG release-0.5.2
 )
 FetchContent_MakeAvailable(md4c)
+get_target_property(_website_md4c_type md4c TYPE)
+get_target_property(_website_md4c_html_type md4c-html TYPE)
+if(NOT _website_md4c_type STREQUAL "STATIC_LIBRARY" OR
+   NOT _website_md4c_html_type STREQUAL "STATIC_LIBRARY")
+    message(FATAL_ERROR "MD4C must be linked statically for the Website runtime image")
+endif()
+if(_website_had_shared_cache)
+    set(BUILD_SHARED_LIBS "${_website_prior_shared_cache}" CACHE BOOL "" FORCE)
+else()
+    unset(BUILD_SHARED_LIBS CACHE)
+endif()
 if(_website_had_build_shared_libs)
     set(BUILD_SHARED_LIBS "${_website_prior_build_shared_libs}")
 else()

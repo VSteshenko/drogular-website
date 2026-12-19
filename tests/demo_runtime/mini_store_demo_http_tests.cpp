@@ -177,6 +177,13 @@ TEST(MiniStoreDemoHttpTests, TwoVisitorsHaveIsolatedOrdersCartsAndReset) {
     const auto port = website::test::availableLoopbackPort();
     DemoServer server(port);
     const auto origin = "http://localhost:" + std::to_string(port);
+    for (std::string_view healthPath : {"/health/live", "/health/ready"}) {
+        EXPECT_EQ(request(port, "GET", healthPath).status, 200) << healthPath;
+    }
+    // The proxy must not blanket-block /__drogular/: these are public
+    // framework-owned assets used by the Demo's UI and Interactions runtime.
+    EXPECT_EQ(request(port, "GET", "/__drogular/assets/interactions.js").status, 200);
+    EXPECT_EQ(request(port, "GET", "/__drogular/assets/ui.css").status, 200);
     const auto welcome = request(port, "GET", "/demo");
     EXPECT_EQ(welcome.status, 200);
     EXPECT_NE(welcome.body.find("Start my demo"), std::string::npos);

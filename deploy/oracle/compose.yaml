@@ -1,0 +1,53 @@
+# Stage E.2C: pinned/verified image references supplied by an operator.
+# Docker Compose is invoked with --env-file previous.env or candidate.env.
+# Never expose container ports directly to the Internet.
+services:
+  website:
+    image: ${WEBSITE_IMAGE:?Pin the tested Website image}
+    restart: unless-stopped
+    init: true
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 96
+    mem_limit: 768m
+    cpus: 0.5
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m,mode=1777
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [website_net]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+  mini-store:
+    image: ${MINISTORE_DEMO_IMAGE:?Pin the tested Mini Store image}
+    restart: unless-stopped
+    init: true
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 512m
+    cpus: 0.5
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,mode=1777
+    ports:
+      - "127.0.0.1:8083:8083"
+    environment:
+      MINISTORE_DEMO_PUBLIC_ORIGIN: ${MINISTORE_DEMO_PUBLIC_ORIGIN:?Exact HTTPS origin required}
+      MINISTORE_DEMO_MAX_SESSIONS: "32"
+      MINISTORE_DEMO_SESSION_TTL_SECONDS: "1800"
+    networks: [mini_store_net]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+networks:
+  # The two services do not share a Docker bridge. Host Nginx connects to
+  # their separate loopback-published ports. These are NOT egress firewalls.
+  website_net: {}
+  mini_store_net: {}
